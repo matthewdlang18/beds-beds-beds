@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beds Beds Beds: stop counting sheep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Martian+Mono:wght@400;600&display=swap">
+<style>
+  html, body { margin: 0; background: #000; height: 100%; display: grid; place-items: center; }
+  canvas { max-width: 100vw; max-height: 100vh; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// "Stop counting sheep": a 30-second spot drawn frame by frame from a time value.
+// Open in a browser to preview (add ?w=1080&h=1920 for vertical). render.mjs captures it to MP4.
+const Q = new URLSearchParams(location.search);
+const W = +Q.get("w") || 1920, H = +Q.get("h") || 1080, CAPTURE = Q.has("capture");
+const P = H > W, U = Math.min(W, H) / 1080, DUR = 30;
+let CFG = {
+  name: "Beds Beds Beds", tagline: "Premium comfort without the markup",
+  street: "8074 W McNab Rd", cityLine: "North Lauderdale, FL 33068", city: "North Lauderdale, FL", phone: "(954) 953-7349", asOf: "April 2026",
+  deals: [
+    { label: "Queen · mattress set", name: "Queen mattress set", price: 249, prefix: "from" },
+    { label: "King · mattress", name: "Serta Perfect Sleeper", price: 800, prefix: "" },
+    { label: "King · mattress", name: "Aireloom Bel Air", price: 900, prefix: "" },
+  ],
+};
+window.setConfig = (c) => { CFG = Object.assign(CFG, c); };
+
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+cv.width = W; cv.height = H;
+const C = { void: "#04081a", line: "#1c2c66", hi: "#9cc8ff", blue: "#3d7bff", lo: "#2447b8", ice: "#e8f0ff", dim: "#8a9ac8", hot: "#ffe500", wool: "#081238" };
+const DISPLAY = '"Unbounded", "Arial Black", sans-serif', MONO = '"Martian Mono", Menlo, monospace';
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+const easeInOut = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const easeBack = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 240 }, () => ({ x: rnd(), y: rnd(), z: .2 + rnd() * .8, p: rnd() * 6.28 }));
+const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+function keyed(t, keys) { let v = keys[0][1]; for (let i = 1; i < keys.length; i++) { const [kt, kv] = keys[i], k = easeInOut(prog(t, kt - .7, kt)); v = Array.isArray(kv) ? v.map((x, j) => lerp(x, kv[j], k)) : lerp(v, kv, k); } return v; }
+function font(weight, size, fam) { ctx.font = `${weight} ${size}px ${fam}`; }
+function fit(text, maxW, weight, fam, maxSize) { font(weight, maxSize, fam); const w = ctx.measureText(text).width; return w > maxW ? maxSize * maxW / w : maxSize; }
+function spaced(text, x, y, sp, align = "left") {
+  const chars = [...text]; let w = 0; const ws = chars.map((ch) => { const cw = ctx.measureText(ch).width + sp; w += cw; return cw; }); w -= sp;
+  let cx = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+  ctx.textAlign = "left"; chars.forEach((ch, i) => { ctx.fillText(ch, cx, y); cx += ws[i]; });
+}
+function typed(text, t, start, cps = 26) { const n = Math.floor(clamp((t - start) * cps, 0, text.length)); return text.slice(0, n) + (n < text.length && n > 0 && Math.floor(t * 8) % 2 ? "▌" : ""); }
+function brackets(x, y, w, h, s, col, lw) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y + s); ctx.lineTo(x, y); ctx.lineTo(x + s, y); ctx.moveTo(x + w - s, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - s); ctx.stroke(); }
+function slam(text, x, y, size, t, t0, opt = {}) {
+  const k = prog(t, t0, t0 + .28); if (k <= 0) return;
+  const out = opt.out != null ? 1 - prog(t, opt.out, opt.out + .25) : 1; if (out <= 0) return;
+  const s = lerp(1.9, 1, easeOut(k));
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, k * 2.2) * out;
+  font(900, size, DISPLAY); ctx.textAlign = opt.align || "left"; ctx.textBaseline = "alphabetic";
+  const g = t - t0;
+  if (g < .16) { const dx = size * .06 * (1 - g / .16); ctx.fillStyle = C.hot; ctx.fillText(text, -dx, 0); ctx.fillStyle = C.hi; ctx.fillText(text, dx, 0); }
+  if (opt.outline) { ctx.lineWidth = Math.max(2, size * .018); ctx.strokeStyle = opt.color || C.ice; ctx.strokeText(text, 0, 0); }
+  else { ctx.fillStyle = opt.color || C.ice; if (opt.glow) { ctx.shadowColor = opt.glow; ctx.shadowBlur = size * .35; } ctx.fillText(text, 0, 0); }
+  ctx.restore();
+}
+
+// ---------- sheep ----------
+const WOOL = [[-30, -6, 21], [-10, -19, 23], [13, -16, 22], [30, -3, 19], [14, 8, 21], [-10, 10, 22], [-34, 9, 15], [-50, -4, 8]];
+function sheep(x, y, s, o = {}) { // (x, y) is where the feet touch
+  const k = s * U * 1.15, asleep = o.asleep, sq = o.squash ?? 1;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot || 0); ctx.scale(k, k * sq); ctx.globalAlpha *= o.alpha ?? 1;
+  const lift = asleep ? -22 : -50; ctx.translate(0, lift);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  // legs
+  if (!asleep) {
+    ctx.strokeStyle = C.hi; ctx.lineWidth = 3.4; ctx.shadowColor = C.blue; ctx.shadowBlur = 10; ctx.beginPath();
+    [-22, -9, 13, 25].forEach((lx, i) => { const sw = o.air ? (i < 2 ? -13 : 13) : Math.sin((o.leg || 0) + i * 1.7) * 10; ctx.moveTo(lx, 20); ctx.lineTo(lx + sw, 49); });
+    ctx.stroke();
+  }
+  // wool: stroke every puff, then fill them all, which leaves only the outer outline
+  ctx.strokeStyle = C.hi; ctx.lineWidth = 6.4; ctx.shadowColor = C.blue; ctx.shadowBlur = 16;
+  for (const [cx, cy, r] of WOOL) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.3); ctx.stroke(); }
+  ctx.shadowBlur = 0; ctx.fillStyle = C.wool;
+  for (const [cx, cy, r] of WOOL) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.3); ctx.fill(); }
+  // head
+  ctx.save(); ctx.translate(46, asleep ? 6 : -12); ctx.rotate(asleep ? .5 : .12 + (o.nod || 0));
+  ctx.fillStyle = "#0d1a4d"; ctx.strokeStyle = C.hi; ctx.lineWidth = 3.2; ctx.shadowColor = C.blue; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.ellipse(0, 0, 17, 13, 0, 0, 6.3); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-12, -11, 8, 4.5, -.7, 0, 6.3); ctx.fill(); ctx.stroke(); // ear
+  ctx.shadowBlur = 0;
+  if (asleep || o.blink) { ctx.strokeStyle = C.hot; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(3, -2, 4.5, .2, 2.9); ctx.stroke(); }
+  else { ctx.fillStyle = C.hot; ctx.beginPath(); ctx.arc(3, -3, o.wide ? 5.2 : 3.4, 0, 6.3); ctx.fill(); if (o.wide) { ctx.fillStyle = C.void; ctx.beginPath(); ctx.arc(4, -3, 2, 0, 6.3); ctx.fill(); } }
+  ctx.restore();
+  ctx.restore();
+}
+// The flock: each sheep has a start time and a duration; they come faster and faster.
+function flock() {
+  const out = []; let s = 3.1, i = 0;
+  while (s < 9.3) { const k = clamp((s - 3.1) / 5.5), d = lerp(1.9, .8, k); const u9 = (9 - s) / d; if (!(u9 > .26 && u9 < .74)) out.push({ s, d, i }); i++; s += lerp(.85, .13, Math.pow(k, .7)); }
+  out.push({ s: 8.6, d: .8, hero: true });
+  return out;
+}
+const FLOCK = flock();
+const crossed = (t) => FLOCK.filter((f) => f.s + f.d * .5 <= t).length;
+const REAL9 = crossed(9);
+const sheepCount = (t) => crossed(Math.min(t, 9)) + Math.floor(Math.pow(prog(t, 6.2, 9), 2.4) * (1407 - REAL9));
+function clockText(mins) { const h24 = Math.floor(mins / 60) % 24, m = Math.floor(mins % 60), h = ((h24 + 11) % 12) + 1; return [`${h}`, `${String(m).padStart(2, "0")}`, h24 < 12 ? "AM" : "PM"]; }
+
+// ---------- beds ----------
+function outline(w, l, r) {
+  const pts = [], hw = w / 2, hl = l / 2, n = 5;
+  [[hw - r, hl - r, 0], [-hw + r, hl - r, 1], [-hw + r, -hl + r, 2], [hw - r, -hl + r, 3]].forEach(([cx, cz, q]) => { for (let i = 0; i <= n; i++) { const a = (q + i / n) * Math.PI / 2; pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } });
+  return pts;
+}
+function bedSegments(w, l, h, y0) {
+  const segs = [], o = outline(w, l, 7), n = o.length;
+  const ring = (y) => { for (let i = 0; i < n; i++) { const a = o[i], b = o[(i + 1) % n]; segs.push([a[0], y, a[1], b[0], y, b[1]]); } };
+  ring(y0 - h / 2); ring(y0 + h / 2); ring(y0 + h * .18); ring(y0 - h * .18);
+  for (let i = 0; i < n; i += 2) segs.push([o[i][0], y0 - h / 2, o[i][1], o[i][0], y0 + h / 2, o[i][1]]);
+  const top = y0 + h / 2, nx = Math.max(2, Math.round(w / 12)), nz = Math.max(2, Math.round(l / 12)), ix = w / 2 - 6, iz = l / 2 - 6;
+  for (let i = 1; i < nx; i++) { const x = -ix + (2 * ix * i) / nx; segs.push([x, top, -iz, x, top, iz]); }
+  for (let j = 1; j < nz; j++) { const z = -iz + (2 * iz * j) / nz; segs.push([-ix, top, z, ix, top, z]); }
+  return { segs, tufts: { nx, nz, ix, iz, top } };
+}
+const BED_H = 11, BED_STEP = 23;
+function projector(cx, cy, scale, yaw, pitch) {
+  const cs = Math.cos(yaw), sn = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return (x, y, z) => { const x1 = x * cs - z * sn, z1 = x * sn + z * cs, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = scale * U * 5.2 * 320 / (z2 + 320); return [cx + x1 * k, cy - y2 * k]; };
+}
+// lift: how many extra beds have been slid in underneath (0..2). Bed 0 is the one the sheep is on.
+function drawStack(pr, lift, alpha) {
+  const cols = ["156,200,255", "61,123,255", "36,71,184"];
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+  for (let k = 2; k >= 0; k--) {
+    const a = k === 0 ? 1 : clamp((lift - (k - 1)) * 3); if (a <= 0) continue;
+    const { segs, tufts } = bedSegments(60, 80, BED_H, (lift - k) * BED_STEP);
+    ctx.beginPath();
+    for (const g of segs) { const p = pr(g[0], g[1], g[2]), q = pr(g[3], g[4], g[5]); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+    ctx.strokeStyle = `rgba(${cols[k]},${.24 * alpha * a})`; ctx.lineWidth = 7 * U; ctx.stroke();
+    ctx.strokeStyle = `rgba(${cols[k]},${.95 * alpha * a})`; ctx.lineWidth = 1.7 * U; ctx.stroke();
+    if (k === 0) { ctx.fillStyle = `rgba(255,229,0,${.9 * alpha})`; for (let i = 1; i < tufts.nx; i++) for (let j = 1; j < tufts.nz; j++) { const p = pr(-tufts.ix + (2 * tufts.ix * i) / tufts.nx, tufts.top, -tufts.iz + (2 * tufts.iz * j) / tufts.nz); ctx.beginPath(); ctx.arc(p[0], p[1], 2.4 * U, 0, 6.3); ctx.fill(); } }
+  }
+  ctx.restore();
+}
+
+// ---------- the film ----------
+const CUTS = [9, 12.5, 15.5, 19, 22, 24, 26.6];
+const M = 64 * U, G = H * (P ? .6 : .7), FX = W * .5, JUMP = 330 * U;
+function renderFrame(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.shadowBlur = 0; ctx.textBaseline = "alphabetic";
+  // night sky
+  ctx.fillStyle = C.void; ctx.fillRect(0, 0, W, H);
+  const gx = W * (.5 + .2 * Math.sin(t * .3)), gy = H * (.42 + .1 * Math.cos(t * .25));
+  const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, H) * .75);
+  const day = prog(t, 15.4, 15.9); // the world brightens once the sheep finally sleeps
+  g.addColorStop(0, `rgba(61,123,255,${lerp(.13, .27, day)})`); g.addColorStop(.55, "rgba(36,71,184,.06)"); g.addColorStop(1, "rgba(4,8,26,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const lastCut = Math.max(0, ...CUTS.filter((c) => c <= t)), sinceCut = t - lastCut, warp = lastCut >= 15.5 ? Math.exp(-sinceCut * 5) : 0;
+  for (const s of stars) {
+    const x = ((s.x - t * .006 * s.z - CUTS.filter((c) => c <= t && c >= 15.5).length * .1 * s.z) % 1 + 1) % 1 * W, tw = .5 + .5 * Math.sin(t * 1.6 + s.p);
+    ctx.fillStyle = `rgba(200,220,255,${.16 + .6 * tw * s.z})`; ctx.fillRect(x, s.y * H * (t < 13 ? .66 : 1), (2.2 + warp * 150) * s.z * U, 2.2 * s.z * U);
+  }
+  // moon
+  const night2 = prog(t, 23.8, 24.4) * (1 - prog(t, 26, 26.6)), moonA = Math.max(1 - prog(t, 9, 9.3), night2);
+  if (moonA > 0) {
+    const mx = W * (night2 > 0 ? (P ? .84 : .88) : (P ? .8 : .86)), my = H * (night2 > 0 ? (P ? .44 : .52) : (P ? .1 : .2)), mr = 58 * U;
+    ctx.save(); ctx.globalAlpha = moonA; ctx.strokeStyle = C.hi; ctx.lineWidth = 3 * U; ctx.shadowColor = C.blue; ctx.shadowBlur = 30 * U;
+    ctx.beginPath(); ctx.arc(mx, my, mr, .35 * Math.PI, 1.65 * Math.PI); ctx.arc(mx + mr * .55, my, mr * .86, 1.32 * Math.PI, .68 * Math.PI, true); ctx.closePath(); ctx.stroke(); ctx.restore();
+  }
+
+  // ----- Act 1: awake (0-12.5) -----
+  const fieldA = prog(t, 2.8, 3.4) * (1 - prog(t, 12.5, 13.1));
+  if (fieldA > 0) {
+    ctx.save(); ctx.globalAlpha = fieldA;
+    // ground grid
+    ctx.strokeStyle = "rgba(61,123,255,.55)"; ctx.lineWidth = 2 * U; ctx.beginPath(); ctx.moveTo(0, G); ctx.lineTo(W, G); ctx.stroke();
+    ctx.strokeStyle = "rgba(28,44,102,.9)"; ctx.lineWidth = 1.4 * U; ctx.beginPath();
+    for (let i = -14; i <= 14; i++) { ctx.moveTo(W / 2 + i * 60 * U, G); ctx.lineTo(W / 2 + i * 420 * U, H); }
+    for (let j = 1; j < 7; j++) { const y = G + (H - G) * Math.pow(j / 7, 1.8); ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    // fence (sinks away when the bed arrives)
+    const sink = easeInOut(prog(t, 12.5, 13)) * 260 * U, fw = 230 * U, fh = 150 * U;
+    ctx.translate(0, sink); ctx.strokeStyle = C.hi; ctx.lineWidth = 5.5 * U; ctx.shadowColor = C.blue; ctx.shadowBlur = 16 * U; ctx.lineCap = "round"; ctx.beginPath();
+    [-fw / 2, 0, fw / 2].forEach((dx) => { ctx.moveTo(FX + dx, G); ctx.lineTo(FX + dx, G - fh); });
+    [.38, .8].forEach((k) => { ctx.moveTo(FX - fw / 2 - 22 * U, G - fh * k); ctx.lineTo(FX + fw / 2 + 22 * U, G - fh * k); });
+    ctx.stroke(); ctx.restore();
+  }
+  // the flock, frozen at 9 s
+  if (t >= 3 && t < 13.2) {
+    const tt = Math.min(t, 9), crowdA = 1 - prog(t, 12.4, 12.9);
+    for (const f of FLOCK) {
+      if (f.hero) continue;
+      const u = (tt - f.s) / f.d; if (u < 0 || u > 1 || crowdA <= 0) continue;
+      const air = u > .34 && u < .66 ? Math.sin(Math.PI * (u - .34) / .32) : 0;
+      sheep(lerp(-.08 * W, 1.08 * W, u), G - air * JUMP, 1.55, { rot: air ? -Math.cos(Math.PI * (u - .34) / .32) * .36 : 0, air: air > 0, leg: tt * 16 + f.i, alpha: crowdA, wide: t > 9.05, blink: false });
+    }
+  }
+  // counter
+  if (t >= 3.2 && t < 9.5) {
+    const a = prog(t, 3.2, 3.6) * (1 - prog(t, 9.25, 9.45)), n = sheepCount(t), hot = t > 6.2;
+    const cx0 = P ? W / 2 : M * 1.2, cal = P ? "center" : "left", cy0 = H * (P ? .17 : .25);
+    ctx.globalAlpha = a; font(400, 20 * U, MONO); ctx.fillStyle = C.dim; spaced("SHEEP COUNTED", cx0, cy0, 8 * U, cal);
+    const jit = hot ? (hash(Math.floor(t * 30)) - .5) * 10 * U * prog(t, 6.2, 9) : 0;
+    font(900, 170 * U, DISPLAY); ctx.textAlign = cal; ctx.fillStyle = hot ? C.hot : C.ice; if (hot) { ctx.shadowColor = "rgba(255,229,0,.5)"; ctx.shadowBlur = 40 * U; }
+    ctx.fillText(n.toLocaleString("en-US"), cx0 + jit - (P ? 0 : 8 * U), cy0 + 180 * U); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+  // the clock: huge at first, then tucked in the corner while the night drags on
+  if (t < 13) {
+    const mins = t < 3 ? 187 : lerp(187, 358, easeInOut(prog(t, 3, 9))), [hh, mm, ap] = clockText(mins);
+    const k = easeInOut(prog(t, 2.6, 3.3)), size = lerp((P ? 190 : 250) * U, 44 * U, k);
+    const x = lerp(W / 2, M * 1.2, k), y = lerp(H * .5, M + 26 * U, k), colon = t < 3 ? (Math.floor(t * 2) % 2 ? " " : ":") : ":";
+    ctx.globalAlpha = Math.min(prog(t, .35, .9), 1 - prog(t, 12.4, 12.9)); font(600, size, MONO); ctx.fillStyle = C.hi; ctx.shadowColor = C.blue; ctx.shadowBlur = size * .3;
+    const txt = `${hh}${colon}${mm} ${ap}`, tw = ctx.measureText(txt).width; ctx.textAlign = "left"; ctx.fillText(txt, x - tw / 2 * (1 - k), y); ctx.shadowBlur = 0;
+    if (t < 3) { ctx.globalAlpha = (1 - prog(t, 2.5, 2.9)) * prog(t, 1, 1.2); font(400, 24 * U, MONO); ctx.fillStyle = C.dim; spaced(typed("STILL AWAKE?", t, 1.1, 14), W / 2, H * .5 + 90 * U, 10 * U, "center"); }
+    ctx.globalAlpha = 1;
+  }
+  // the turn
+  if (t >= 9.4 && t < 12.7) {
+    const y = H * (P ? .74 : .825), s1 = fit("IT'S NOT YOU.", W - M * (P ? 2.6 : 8), 900, DISPLAY, (P ? 120 : 96) * U), s2 = fit("IT'S YOUR MATTRESS.", W - M * (P ? 2.6 : 6), 900, DISPLAY, (P ? 136 : 112) * U);
+    slam("IT'S NOT YOU.", W / 2, y, s1, t, 9.4, { align: "center", out: 12.3 });
+    slam("IT'S YOUR MATTRESS.", W / 2, y + s2 * 1.25, s2, t, 10.6, { align: "center", color: C.hot, glow: "rgba(255,229,0,.45)", out: 12.34 });
+  }
+
+  // ----- the bed, and the sheep that finally sleeps on it (12.5 on) -----
+  if (t >= 12.5) {
+    const pos = P
+      ? keyed(t, [[12.5, [.5, G / H + .05, 1.25]], [15.5, [.5, .76, 1.2]], [24, [.5, .7, 1.3]], [26.6, [.5, .31, .9]]])
+      : keyed(t, [[12.5, [.5, G / H + .06, 1.05]], [15.5, [.73, .7, 1]], [24, [.5, .8, 1.02]], [26.6, [.79, .68, .92]]]);
+    const rise = (1 - easeOut(prog(t, 12.5, 13.1))) * H * .6;
+    const alpha = keyed(t, [[12.5, 1], [19.2, 0], [24.3, 1]]);
+    const lift = easeBack(prog(t, 16.5, 16.8)) + easeBack(prog(t, 17, 17.3));
+    const pr = projector(W * pos[0], H * pos[1] + rise, pos[2], -0.62 + (t - 12.5) * .2, .46);
+    if (alpha > 0) drawStack(pr, lift, alpha);
+    // sheep
+    const top = pr(0, lift * BED_STEP + BED_H / 2 + 1, 0), hangY = G - JUMP;
+    const fall = Math.pow(prog(t, 13.0, 13.35), 2), landed = t >= 13.35, since = t - 13.35;
+    const sy = landed ? top[1] : lerp(hangY, top[1], fall), sx = landed ? top[0] : lerp(FX, top[0], prog(t, 12.6, 13.35));
+    const bounce = landed ? 1 - .28 * Math.exp(-since * 8) * Math.cos(since * 20) : 1, asleep = t >= 13.6;
+    const hop = (t >= 16.5 && t < 16.9) || (t >= 17 && t < 17.4) ? 1 - .12 * Math.sin(prog(t, t < 17 ? 16.5 : 17, t < 17 ? 16.9 : 17.4) * Math.PI) : 1;
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (alpha > 0) sheep(sx, sy + (asleep ? 4 * U : 0), lerp(2.1, 1.9 * pos[2], prog(t, 12.6, 13.35)), { squash: bounce * hop, asleep, air: !landed, wide: !landed, blink: landed && !asleep });
+    // Zzz
+    if (t >= 13.9 && alpha > 0) for (let i = 0; i < 3; i++) {
+      const ph = (t * .45 + i / 3) % 1; ctx.globalAlpha = alpha * Math.sin(Math.PI * ph) * prog(t, 13.9, 14.3);
+      font(900, (26 + ph * 40) * U * pos[2], DISPLAY); ctx.fillStyle = C.hot; ctx.textAlign = "center"; ctx.fillText("Z", sx + (120 + ph * 80) * U * pos[2], sy - (130 + ph * 150) * U * pos[2]);
+    }
+    ctx.restore();
+  } else if (t >= 9) {
+    // the hero sheep, hanging in mid-air through the freeze
+    const b = Math.floor((t - 9) * 1.4) % 3 === 2 && ((t - 9) * 1.4) % 1 < .14;
+    sheep(FX, G - JUMP, 2.1, { air: true, wide: !b, blink: b });
+  } else if (t >= 8.6) { const u = (t - 8.6) / .8, air = u > .34 ? Math.sin(Math.PI * (u - .34) / .32) : 0; sheep(lerp(-.08 * W, 1.08 * W, u), G - air * JUMP, lerp(1.55, 2.1, prog(u, .3, .5)), { air: air > 0, leg: t * 16, rot: air ? -Math.cos(Math.PI * (u - .34) / .32) * .36 : 0 }); }
+
+  // HUD, once the store is revealed
+  const hud = prog(t, 15.5, 15.9);
+  if (hud > 0) {
+    ctx.globalAlpha = hud; font(400, 19 * U, MONO); ctx.fillStyle = C.dim;
+    spaced(CFG.city.toUpperCase(), M + 26 * U, M + 8 * U, 4 * U); spaced(CFG.street.toUpperCase(), W - M, M + 8 * U, 4 * U, "right");
+    ctx.fillStyle = C.hot; ctx.globalAlpha = hud * (.4 + .6 * (Math.floor(t * 2) % 2)); ctx.beginPath(); ctx.arc(M + 7 * U, M + 1 * U, 6 * U, 0, 6.3); ctx.fill();
+    ctx.globalAlpha = hud; brackets(M * .45, M * .45, W - M * .9, H - M * .9, 34 * U, "rgba(255,229,0,.75)", 3 * U); ctx.globalAlpha = 1;
+  }
+
+  // 13.9-15.4: stop counting sheep
+  if (t >= 13.9 && t < 15.7) {
+    const lines = P ? ["STOP COUNTING", "SHEEP."] : ["STOP COUNTING SHEEP."], size = Math.min(...lines.map((l) => fit(l, W - M * (P ? 2.6 : 5), 900, DISPLAY, 132 * U)));
+    lines.forEach((l, i) => slam(l, W / 2, H * (P ? .17 : .22) + i * size * 1.1, size, t, 13.9 + i * .18, { align: "center", out: 15.35 }));
+  }
+  // 15.5-19: start counting beds
+  if (t >= 15.5 && t < 19.3) {
+    const size = P ? fit("BEDS", W * .62, 900, DISPLAY, 250 * U) : 215 * U, lh = size * .86, x = P ? M * 1.3 + 86 * U : M * 1.5 + 100 * U, y0 = P ? H * .2 : H * .36;
+    ctx.globalAlpha = 1 - prog(t, 18.85, 19.1); font(600, (P ? 26 : 30) * U, MONO); ctx.fillStyle = C.hot; spaced(typed("START COUNTING", t, 15.55, 34), x - (P ? 86 : 100) * U, y0 - size * .86, 8 * U); ctx.globalAlpha = 1;
+    [[16, C.hi, false], [16.5, C.blue, false], [17, C.ice, true]].forEach(([t0, col, outl], i) => {
+      slam("BEDS", x, y0 + i * lh, size, t, t0, { color: col, outline: outl, out: 18.85 + i * .04 });
+      const k = prog(t, t0, t0 + .2) * (1 - prog(t, 18.85, 19.1)); ctx.globalAlpha = k; font(600, (P ? 44 : 52) * U, MONO); ctx.fillStyle = C.hot; ctx.textAlign = "left"; ctx.fillText(String(i + 1), x - (P ? 86 : 100) * U, y0 + i * lh - size * .14); ctx.globalAlpha = 1;
+    });
+    ctx.globalAlpha = 1 - prog(t, 18.85, 19.1); font(600, (P ? 21 : 24) * U, MONO); ctx.fillStyle = C.ice; spaced(typed(CFG.tagline.toUpperCase(), t, 17.7, 36), x - (P ? 86 : 100) * U, y0 + lh * 2 + 70 * U, 5 * U); ctx.globalAlpha = 1;
+  }
+  // 19-22: prices
+  if (t >= 19 && t < 22.2) {
+    const out = 1 - prog(t, 21.75, 22), n = CFG.deals.length;
+    ctx.globalAlpha = prog(t, 19.05, 19.3) * out; font(400, 20 * U, MONO); ctx.fillStyle = C.dim;
+    spaced(("ADVERTISED " + CFG.asOf).toUpperCase(), P ? W / 2 : M * 1.5, P ? H * .2 : M + 130 * U, 7 * U, P ? "center" : "left"); ctx.globalAlpha = 1;
+    const cw = P ? W - M * 2.6 : (W - M * 3 - 44 * U * (n - 1)) / n, ch = P ? 360 * U : 450 * U;
+    CFG.deals.forEach((d, i) => {
+      const t0 = 19.15 + i * .5; if (t < t0) return; const k = easeBack(prog(t, t0, t0 + .4));
+      const x = P ? M * 1.3 : M * 1.5 + i * (cw + 44 * U), y = P ? H * .225 + i * (ch + 36 * U) : H / 2 - ch / 2 + 20 * U;
+      ctx.save(); ctx.globalAlpha = clamp(prog(t, t0, t0 + .18)) * out; ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(lerp(.8, 1, k), lerp(.8, 1, k)); ctx.translate(-cw / 2, -ch / 2);
+      const bg = ctx.createLinearGradient(0, 0, cw, ch); bg.addColorStop(0, "rgba(61,123,255,.30)"); bg.addColorStop(.6, "rgba(10,18,48,.92)");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch); ctx.strokeStyle = C.line; ctx.lineWidth = 2 * U; ctx.strokeRect(0, 0, cw, ch);
+      brackets(-3 * U, -3 * U, cw + 6 * U, ch + 6 * U, 22 * U, C.hot, 3.5 * U);
+      const pad = 34 * U; font(400, 18 * U, MONO); ctx.fillStyle = C.dim; spaced(d.label.toUpperCase(), pad, pad + 14 * U, 5 * U);
+      const val = Math.round(d.price * easeOut(prog(t, t0 + .05, t0 + .6))), ps = fit("$" + d.price, cw - pad * 2, 900, DISPLAY, (P ? 170 : 176) * U), py = ch * .68;
+      if (d.prefix) { font(400, 18 * U, MONO); ctx.fillStyle = C.dim; spaced(d.prefix.toUpperCase(), pad, py - ps * .92, 6 * U); }
+      font(900, ps, DISPLAY); ctx.fillStyle = C.hot; ctx.shadowColor = "rgba(255,229,0,.5)"; ctx.shadowBlur = 44 * U; ctx.textAlign = "left"; ctx.fillText("$" + val, pad - ps * .04, py); ctx.shadowBlur = 0;
+      const ns = fit(d.name, cw - pad * 2, 700, DISPLAY, 34 * U); font(700, ns, DISPLAY); ctx.fillStyle = C.ice; ctx.fillText(d.name, pad, ch - pad - 4 * U);
+      ctx.restore();
+    });
+    ctx.globalAlpha = prog(t, 20.6, 20.9) * out; font(600, 22 * U, MONO); ctx.fillStyle = C.ice; spaced("CALL FOR TODAY'S PRICE", W / 2, H - M - (P ? 70 : 48) * U, 7 * U, "center"); ctx.globalAlpha = 1;
+  }
+  // 22-24: three promises
+  if (t >= 22 && t < 24.2) {
+    const lines = [["IN STOCK.", C.ice, 22], ["HOME TODAY.", C.blue, 22.5], ["PAY LATER.", C.hot, 23]];
+    const size = Math.min(...lines.map(([s]) => fit(s, W - M * (P ? 2.6 : 5), 900, DISPLAY, 190 * U))), lh = size * 1.02, y0 = H / 2 - lh * .55;
+    lines.forEach(([s, col, t0], i) => slam(s, W / 2, y0 + i * lh, size, t, t0, { align: "center", color: col, out: 23.8 + i * .03, glow: col === C.hot ? "rgba(255,229,0,.45)" : null }));
+  }
+  // 24-26.5: tonight
+  if (t >= 24 && t < 26.8) {
+    const l1 = "BUY IT TODAY.", l2 = "SLEEP ON IT TONIGHT.", s = Math.min(fit(l2, W - M * (P ? 2.6 : 6), 900, DISPLAY, 118 * U), 118 * U), y = H * (P ? .2 : .165);
+    slam(l1, W / 2, y, s, t, 24.2, { align: "center", out: 26.3 }); slam(l2, W / 2, y + s * 1.2, s, t, 24.9, { align: "center", color: C.hot, glow: "rgba(255,229,0,.45)", out: 26.34 });
+  }
+  // 26.6-30: end card
+  if (t >= 26.6) {
+    const x = P ? W / 2 : M * 1.5, al = P ? "center" : "left"; let y = P ? H * .56 : H * .31;
+    const ls = P ? fit("BEDS BEDS BEDS", W - M * 2.6, 900, DISPLAY, 96 * U) : 104 * U, k = prog(t, 26.65, 27);
+    ctx.globalAlpha = k; font(900, ls, DISPLAY); ctx.textAlign = "left";
+    const ww = ctx.measureText("BEDS ").width, total = ww * 2 + ctx.measureText("BEDS").width, nx = P ? W / 2 - total / 2 : x;
+    [C.hi, C.blue, C.ice].forEach((col, i) => { ctx.fillStyle = col; ctx.fillText("BEDS", nx + i * ww + (1 - easeOut(k)) * 60 * U * (i + 1), y); });
+    ctx.globalAlpha = prog(t, 27, 27.3); font(600, (P ? 21 : 28) * U, MONO); ctx.fillStyle = C.ice; y += (P ? 58 : 66) * U; spaced(CFG.tagline.toUpperCase(), x, y, 5 * U, al);
+    const ph = fit(CFG.phone, P ? W - M * 2.6 : W * .6, 900, DISPLAY, (P ? 150 : 190) * U);
+    y += ph * 1.25 + 30 * U; slam(CFG.phone, x, y, ph, t, 27.2, { align: al, color: C.hot, glow: "rgba(255,229,0,.5)" });
+    ctx.globalAlpha = prog(t, 27.6, 27.9); font(600, (P ? 28 : 38) * U, MONO); ctx.fillStyle = C.ice; y += (P ? 84 : 100) * U; spaced(CFG.street.toUpperCase(), x, y, 5 * U, al);
+    ctx.fillStyle = C.hi; y += (P ? 48 : 58) * U; spaced(CFG.cityLine.toUpperCase(), x, y, 5 * U, al);
+    ctx.globalAlpha = prog(t, 28.1, 28.4); font(400, 19 * U, MONO); ctx.fillStyle = C.dim; y += 70 * U; spaced("STOP COUNTING SHEEP", x, y, 6 * U, al); ctx.globalAlpha = 1;
+  }
+
+  // freeze frame: a hard white snap and a held tint
+  if (t >= 9 && t < 9.25) { ctx.fillStyle = `rgba(232,240,255,${.7 * (1 - (t - 9) / .25)})`; ctx.fillRect(0, 0, W, H); }
+  // cut flashes and glitch bars once the beat is running
+  if (lastCut >= 12.5 && sinceCut < .3) {
+    const k = 1 - sinceCut / .3; ctx.fillStyle = `rgba(156,200,255,${.3 * k * k})`; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 7; i++) { const f = Math.floor(t * 30), y = hash(f * 13 + i) * H, hh = (6 + hash(f + i * 7) * 46) * U; ctx.fillStyle = `rgba(${i % 2 ? "255,229,0" : "61,123,255"},${.5 * k})`; ctx.fillRect(hash(f * 3 + i) * W * .4 - W * .1, y, W * (.3 + hash(i + f) * .7), hh * k); }
+  }
+  ctx.fillStyle = "rgba(255,255,255,.022)"; for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .78);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.6)"); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  const fade = Math.max(1 - prog(t, 0, .4), prog(t, 29.5, 30)); if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+window.renderFrame = renderFrame;
+window.grab = (t) => { renderFrame(t); return cv.toDataURL("image/jpeg", .94).slice(23); };
+window.crossings = () => FLOCK.filter((f) => !f.hero).map((f) => f.s + f.d * .5).filter((x) => x < 9);
+window.ready = Promise.all(['900 80px "Unbounded"', '700 80px "Unbounded"', '400 20px "Martian Mono"', '600 20px "Martian Mono"'].map((f) => document.fonts.load(f, "BEDS $249 ×·▌Z")))
+  .then(() => document.fonts.ready).then(() => [...document.fonts].filter((f) => f.status === "loaded").length);
+if (!CAPTURE) window.ready.then(() => { const s = performance.now(); (function loop(n) { renderFrame(((n - s) / 1000) % DUR); requestAnimationFrame(loop); })(s); });
+</script>
+</body>
+</html>
