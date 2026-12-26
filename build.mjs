@@ -81,13 +81,13 @@ const articleSchema = (p) => ({
 });
 
 // ---------- layout ----------
-const NAV = [["/mattresses/", "Mattresses"], ["/furniture/", "Furniture"], ["/delivery-pickup/", "Delivery & pickup"], ["/guides/", "Guides"], ["/faq/", "FAQ"], ["/visit/", "Visit"]];
+const NAV = [["/mattresses/", "Mattresses"], ["/furniture/", "Furniture"], ["/delivery-pickup/", "Delivery & pickup"], ["/guides/", "Guides"], ["/faq/", "Questions"], ["/visit/", "Visit"]];
 
 function layout(p) {
   const url = D + p.path;
   const schemas = [storeSchema, ...(p.path === "/" ? [siteSchema] : []), ...(p.trail ? [crumbSchema([["Home", "/"], ...p.trail])] : []), ...(p.schema || [])];
-  const crumbs = p.trail ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${p.trail.map(([n, h], i) => i === p.trail.length - 1 ? ` / <span>${esc(n)}</span>` : ` / <a href="${h}">${esc(n)}</a>`).join("")}</nav>` : "";
-  const hero = p.hero ?? `<header class="page-hero"><div class="wrap">${crumbs}<p class="eyebrow">${esc(p.eyebrow || c.name)}</p><h1>${p.h1}</h1>${p.lede ? `<p class="lede">${p.lede}</p>` : ""}</div></header>`;
+  const crumbs = p.trail ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${p.trail.map(([n, h], i) => i === p.trail.length - 1 ? ` / ${esc(n)}` : ` / <a href="${h}">${esc(n)}</a>`).join("")}</nav>` : "";
+  const intro = p.intro ?? `<header class="intro plain"><div class="wrap">${crumbs}<h1>${p.h1}</h1>${p.lead ? `<p class="lead">${p.lead}</p>` : ""}</div></header>`;
   return `<!doctype html>
 <html lang="en-US">
 <head>
@@ -106,87 +106,89 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" co
 <meta name="twitter:card" content="summary">
 <meta name="geo.region" content="US-FL">
 <meta name="geo.placename" content="${esc(A.city)}">
-<meta name="theme-color" content="#14233a">
+<meta name="theme-color" content="#1a4aa8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Archivo:wght@400;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span>${esc(ADDR)}</span><span class="hide-sm">Delivery · Curbside pickup · In-store pickup</span><a href="${TEL}">Call ${c.phoneDisplay}</a></div></div>
+<div class="topbar"><div class="wrap"><span>${esc(ADDR)}</span><a href="${TEL}">${c.phoneDisplay}</a></div></div>
 <header class="site-header"><div class="wrap">
 <a class="logo" href="/" aria-label="${esc(c.name)} home"><span>BEDS</span><span>BEDS</span><span>BEDS</span></a>
-<nav class="nav" aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${p.path.startsWith(h) ? ' aria-current="page"' : ""}>${n}</a>`).join("")}<a class="btn btn-primary" href="${TEL}">Call ${c.phoneDisplay}</a></nav>
+<nav class="nav" aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${p.path.startsWith(h) ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
 </div></header>
 <main id="main">
-${hero}
+${intro}
 ${p.body}
 </main>
 <footer class="site-footer"><div class="wrap">
-<div class="foot-grid">
-<div><h3>${esc(c.name)}</h3>
-<address class="nap">${esc(A.street)}<br>${esc(A.city)}, ${A.state} ${A.zip}<br><a href="${TEL}">${c.phoneDisplay}</a><br><a href="mailto:${c.email}">${c.email}</a></address>
-<p class="small" style="margin-top:1em">${esc(hoursSentence)}</p></div>
-<div><h3>Shop</h3><ul><li><a href="/mattresses/">Mattresses &amp; mattress sets</a></li><li><a href="/furniture/">Living &amp; dining furniture</a></li><li><a href="/delivery-pickup/">Delivery &amp; pickup</a></li><li><a href="/visit/">Visit the store</a></li></ul></div>
-<div><h3>Help</h3><ul><li><a href="/faq/">FAQ</a></li><li><a href="/guides/mattress-size-guide/">Mattress size guide</a></li><li><a href="/guides/mattress-set-vs-mattress-only/">Mattress set vs. mattress only</a></li><li><a href="${c.facebook}" rel="noopener">Facebook</a></li></ul></div>
-</div>
-<p class="legal">© ${new Date().getFullYear()} ${esc(c.name)}, ${esc(A.city)}, Florida. Prices and stock change often; call to confirm before you visit. Page updated ${UPDATED}.</p>
+<address><strong>${esc(c.name)}</strong><br>${esc(A.street)}<br>${esc(A.city)}, ${A.state} ${A.zip}<br><a href="${TEL}">${c.phoneDisplay}</a><br><a href="mailto:${c.email}">${c.email}</a></address>
+<ul><li><a href="/mattresses/">Mattresses</a></li><li><a href="/furniture/">Furniture</a></li><li><a href="/delivery-pickup/">Delivery &amp; pickup</a></li><li><a href="/visit/">Visit the store</a></li></ul>
+<ul><li><a href="/faq/">Questions</a></li><li><a href="/guides/mattress-size-guide/">Mattress size guide</a></li><li><a href="/guides/mattress-set-vs-mattress-only/">Set or mattress only?</a></li><li><a href="${c.facebook}" rel="noopener">Facebook</a></li></ul>
+<p class="legal">${esc(hoursSentence)} Prices and stock change, so call before you make the trip. Updated ${UPDATED}.</p>
 </div></footer>
-<div class="callbar"><a class="btn btn-primary" href="${TEL}">Call the store</a><a class="btn btn-ghost" href="${DIRECTIONS}" rel="noopener">Directions</a></div>
+<div class="callbar"><a href="${TEL}">Call ${c.phoneDisplay}</a><a href="${DIRECTIONS}" rel="noopener">Directions</a></div>
 </body>
 </html>
 `;
 }
 
 // ---------- reusable blocks ----------
-const ctaRow = (dark = false) => `<div class="btn-row"><a class="btn btn-primary" href="${TEL}">Call ${c.phoneDisplay}</a><a class="btn ${dark ? "btn-ghost" : "btn-outline"}" href="${DIRECTIONS}" rel="noopener">Get directions</a><a class="btn ${dark ? "btn-ghost" : "btn-outline"}" href="${c.messenger}" rel="noopener">Message us on Facebook</a></div>`;
+const contactLine = () => `<p class="contact-line"><a class="btn" href="${TEL}">Call ${c.phoneDisplay}</a><a href="${DIRECTIONS}" rel="noopener">Get directions</a><a href="${c.messenger}" rel="noopener">Message us on Facebook</a></p>`;
 
-const dealsBlock = () => !c.showDeals || !c.deals.length ? "" : `
-<section class="tint" id="deals"><div class="wrap">
-<div class="section-head"><p class="eyebrow">Recently advertised in store</p><h2>Mattress prices at ${esc(c.name)}</h2>
-<p>These are prices the store has advertised. Stock moves quickly, so treat them as a guide and call to confirm what is on the floor today.</p></div>
-<div class="grid g3">${c.deals.map((d) => `<div class="card deal"><div class="price">${d.prefix ? `<small>${esc(d.prefix)}</small>` : ""}$${esc(d.price)}</div><h3>${esc(d.name)}</h3><p class="muted">${esc(d.note)}</p></div>`).join("")}</div>
-<p class="notice"><strong>Prices as advertised in ${esc(c.dealsAsOf)}.</strong> They can change or sell out. Call <a href="${TEL}">${c.phoneDisplay}</a> for today's price and availability.</p>
+const priceBoard = () => !c.showDeals || !c.deals.length ? "" : `
+<section class="wash" id="prices"><div class="wrap">
+<h2>Advertised prices</h2>
+<table class="board"><tbody>
+${c.deals.map((d) => `<tr><td class="item">${esc(d.name)}<span>${esc(d.note)}</span></td><td class="amt">${d.prefix ? `<small>${esc(d.prefix)}</small>` : ""}$${esc(d.price)}</td></tr>`).join("\n")}
+</tbody></table>
+<p class="caveat">These prices were advertised in ${esc(c.dealsAsOf)}. They change and things sell out, so call <a href="${TEL}">${c.phoneDisplay}</a> for today's price before you drive over.</p>
 </div></section>`;
 
 const visitBlock = () => `
-<section id="visit"><div class="wrap"><div class="grid g2">
-<div><p class="eyebrow">Visit the store</p><h2>${esc(A.street)}, ${esc(A.city)}</h2>
-<dl class="info">
-<dt>Address</dt><dd>${esc(ADDR)}</dd>
+<section id="visit"><div class="wrap">
+<h2>Find the store</h2>
+<div class="visit">
+<div><dl class="info">
+<dt>Address</dt><dd>${esc(A.street)}<br>${esc(A.city)}, ${A.state} ${A.zip}</dd>
 <dt>Phone</dt><dd><a href="${TEL}">${c.phoneDisplay}</a></dd>
 <dt>Email</dt><dd><a href="mailto:${c.email}">${c.email}</a></dd>
-<dt>Hours</dt><dd>${esc(hoursText || `Call for today's hours`)}</dd>
-<dt>Services</dt><dd>Delivery, curbside pickup, in-store pickup</dd>
-</dl>${ctaRow()}</div>
-<div><iframe class="map" loading="lazy" title="Map showing ${esc(c.name)} at ${esc(ADDR)}" src="${MAP_EMBED}" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<dt>Hours</dt><dd>${esc(hoursText || "Call for today's hours")}</dd>
+</dl>
+<p style="margin-top:1em">Look for the big white BEDS, BEDS, BEDS! sign over the door.</p>
+${contactLine()}</div>
+<iframe class="map" loading="lazy" title="Map showing ${esc(c.name)} at ${esc(ADDR)}" src="${MAP_EMBED}" referrerpolicy="no-referrer-when-downgrade"></iframe>
 </div></div></section>`;
 
-const faqHtml = (qas) => qas.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="a">${a}</div></details>`).join("\n");
+const qaHtml = (qas) => qas.map(([q, a]) => `<h3>${esc(q)}</h3>\n${a}`).join("\n");
 
-// ---------- FAQ content (single source for page + schema + llms.txt) ----------
+// ---------- questions (single source for page + schema + llms.txt) ----------
 const FAQ = {
-  "About the store": [
-    ["Where is Beds Beds Beds located?", `<p>${c.name} is at ${ADDR}, on West McNab Road in Broward County, Florida. <a href="${DIRECTIONS}" rel="noopener">Get directions</a>.</p>`],
-    ["What does Beds Beds Beds sell?", `<p>${c.name} sells mattresses and mattress sets, plus living room and dining room furniture. Stock changes often, so call ${c.phoneDisplay} or message the store on Facebook to check what is available.</p>`],
+  "The store": [
+    ["Where is Beds Beds Beds located?", `<p>${c.name} is at ${ADDR}, on West McNab Road in Broward County. <a href="${DIRECTIONS}" rel="noopener">Get directions</a>.</p>`],
+    ["What does Beds Beds Beds sell?", `<p>Mattresses and mattress sets, plus living room and dining room furniture. Stock changes week to week, so call ${c.phoneDisplay} or message the store on Facebook to ask what is in.</p>`],
     ["What are the store hours?", `<p>${esc(hoursSentence)}</p>`],
-    ["How do I check whether something is in stock?", `<p>Call <a href="${TEL}">${c.phoneDisplay}</a>, send a message on <a href="${c.facebook}" rel="noopener">Facebook</a>, or email <a href="mailto:${c.email}">${c.email}</a>. The team will tell you what is on the floor today.</p>`],
+    ["How do I check whether something is in stock?", `<p>Call <a href="${TEL}">${c.phoneDisplay}</a>, message the store on <a href="${c.facebook}" rel="noopener">Facebook</a>, or email <a href="mailto:${c.email}">${c.email}</a>.</p>`],
     ["Which cities are close to the store?", `<p>The store is in ${A.city}, a short drive from ${list(c.nearbyCities)}.</p>`],
   ],
   "Mattresses and prices": [
-    ...(cheapest ? [["How much does a queen mattress set cost at Beds Beds Beds?", `<p>The store has advertised queen mattress sets from $${cheapest.price} (as of ${c.dealsAsOf}). Prices and stock change, so call ${c.phoneDisplay} to confirm today's price.</p>`]] : []),
-    ...(c.brands.length ? [["Which mattress brands does Beds Beds Beds carry?", `<p>The store has carried ${list(c.brands)} mattresses. Brands and models on the floor change, so call ahead if you want a specific one.</p>`]] : []),
-    ["Which mattress sizes are available?", `<p>The store has advertised twin and queen mattress sets and king mattresses. For full, twin XL or California king, call ${c.phoneDisplay} to check stock. The <a href="/guides/mattress-size-guide/">mattress size guide</a> lists the dimensions of each size.</p>`],
-    ["Can I try a mattress before I buy it?", `<p>Yes. ${c.name} is a walk-in showroom, so you can lie on the mattresses on the floor before choosing.</p>`],
+    ...(cheapest ? [["How much does a queen mattress set cost at Beds Beds Beds?", `<p>Queen mattress sets have been advertised from $${cheapest.price} (${c.dealsAsOf}). Call ${c.phoneDisplay} for today's price.</p>`]] : []),
+    ...(c.brands.length ? [["Which mattress brands does Beds Beds Beds carry?", `<p>The store has carried ${list(c.brands)}. What is on the floor changes, so call ahead if you want a particular model.</p>`]] : []),
+    ["Which mattress sizes are available?", `<p>Twin and queen mattress sets and king mattresses have been advertised. For full, twin XL or California king, call ${c.phoneDisplay} to check. The <a href="/guides/mattress-size-guide/">size guide</a> has the measurements for each.</p>`],
+    ["Can I try a mattress before I buy it?", `<p>Yes. It is a walk-in showroom, so you can lie on any mattress on the floor.</p>`],
   ],
-  "Delivery, pickup and payment": [
-    ["Can I take a mattress home the same day?", `<p>Yes. In-stock mattresses can be taken home the same day, using in-store or curbside pickup.</p>`],
-    ["Does Beds Beds Beds deliver?", `<p>Yes. ${c.name} offers delivery, curbside pickup and in-store pickup. ${esc(deliverySentence)}</p>`],
+  "Delivery, pickup and paying": [
+    ["Can I take a mattress home the same day?", `<p>Yes. Anything in stock can go home the day you buy it, from the store or at the curb.</p>`],
+    ["Does Beds Beds Beds deliver?", `<p>Yes. ${esc(deliverySentence)} Curbside and in-store pickup are also available.</p>`],
     ["Does Beds Beds Beds offer financing or pay-later options?", `<p>Yes. ${esc(financingSentence)}</p>`],
   ],
 };
 const ALL_QAS = Object.values(FAQ).flat();
-const HOME_QAS = ALL_QAS.filter(([q]) => /located|sell\?|same day|deliver\?|financing|queen mattress set/.test(q));
+const HOME_QAS = ALL_QAS.filter(([q]) => /sell\?|same day|deliver\?|financing|queen mattress set/.test(q));
 
 // ---------- pages ----------
 const pages = [];
@@ -195,42 +197,30 @@ pages.push({
   path: "/",
   title: `${c.name} | Mattress & Furniture Store in ${A.city}, FL`,
   description: `${c.name} is a mattress and furniture store at ${ADDR}. In-stock mattresses to take home the same day, plus living and dining furniture. Call ${c.phoneDisplay}.`,
-  hero: `<header class="hero"><div class="wrap">
-<p class="eyebrow">Mattress &amp; furniture store · ${esc(A.city)}, Florida</p>
-<h1>Premium comfort <em>without the markup.</em></h1>
-<p class="lede">${esc(c.name)} is a mattress and furniture store at ${esc(A.street)} in ${esc(A.city)}. Pick from mattresses that are in stock, take yours home the same day or have it delivered, and pay later if you need to.</p>
-${ctaRow(true)}
+  intro: `<div class="sign" aria-hidden="true"><div class="wrap">BEDS, BEDS, BEDS!</div></div>
+<header class="intro"><div class="wrap">
+<div>
+<h1>Mattress and furniture store in ${esc(A.city)}</h1>
+<p class="lead">${esc(c.name)} is at ${esc(A.street)}. What you see on the floor is in stock. Buy it today and take it home today, or have it delivered.</p>
+<ul class="perks"><li>In stock</li><li>Same-day pickup</li><li>Delivery</li><li>Pay-later options</li></ul>
+${contactLine()}
+</div>
+${cheapest ? `<div class="salebanner"><div class="what">${esc(cheapest.name)} sale</div><div class="from">${esc(cheapest.prefix || "now")}</div><div class="amt">$${esc(cheapest.price)}</div><p class="fine">Advertised ${esc(c.dealsAsOf)}. Call to confirm today's price.</p></div>` : ""}
 </div></header>`,
   schema: [faqSchema(HOME_QAS)],
-  body: `
-<div class="facts"><div class="wrap"><ul>
-<li><strong>In stock today</strong><span>Mattresses on the floor, ready to go</span></li>
-<li><strong>Take it home same day</strong><span>In-store and curbside pickup</span></li>
-<li><strong>Delivery available</strong><span>Call for a quote to your address</span></li>
-<li><strong>Pay-later options</strong><span>Ask in store for current terms</span></li>
-</ul></div></div>
-
+  body: `${priceBoard()}
 <section><div class="wrap">
-<div class="section-head"><p class="eyebrow">What we sell</p><h2>Mattresses, living room and dining room furniture</h2>
-<p>One showroom on West McNab Road for the things a home needs most. Come in, try it, and leave with it.</p></div>
-<div class="grid g3">
-<a class="card" href="/mattresses/"><h3>Mattresses &amp; mattress sets</h3><p>Twin, queen and king, from value sets to ${c.brands.length ? "names like " + esc(list(c.brands)) : "well-known brands"}.</p><p class="more">Shop mattresses →</p></a>
-<a class="card" href="/furniture/"><h3>Living &amp; dining furniture</h3><p>Seating and tables for the rooms you use every day, at the same no-markup prices.</p><p class="more">See furniture →</p></a>
-<a class="card" href="/delivery-pickup/"><h3>Delivery &amp; pickup</h3><p>Delivery, curbside pickup or in-store pickup. In-stock items can go home the day you buy them.</p><p class="more">How it works →</p></a>
+<h2>What's in the store</h2>
+<div class="cols">
+<div><h3><a href="/mattresses/">Mattresses</a></h3><p>Twin and queen sets and king mattresses${c.brands.length ? `, including ${esc(list(c.brands))}` : ""}. Lie on them before you decide.</p></div>
+<div><h3><a href="/furniture/">Furniture</a></h3><p>Living room and dining room furniture. Ask what's in this week.</p></div>
+<div><h3><a href="/delivery-pickup/">Getting it home</a></h3><p>Take it with you, pick it up at the curb, or have it delivered.</p></div>
+<div><h3><a href="/delivery-pickup/#pay-later">Paying</a></h3><p>Pay-later options are available. Ask in the store for the terms.</p></div>
 </div></div></section>
-${dealsBlock()}
-<section><div class="wrap">
-<div class="section-head"><p class="eyebrow">How it works</p><h2>From the showroom to your bedroom in a day</h2></div>
-<ol class="steps">
-<li><h3>Call or stop in</h3><p>Ask what's in stock at <a href="${TEL}">${c.phoneDisplay}</a>, or walk into the showroom at ${esc(A.street)}.</p></li>
-<li><h3>Try it and choose</h3><p>Lie on the mattresses, compare sizes and prices, and pick what fits your room and budget.</p></li>
-<li><h3>Take it home or get it delivered</h3><p>Load up at the curb the same day, or arrange delivery to your address.</p></li>
-</ol></div></section>
-
-<section class="tint"><div class="wrap">
-<div class="section-head"><p class="eyebrow">Quick answers</p><h2>Common questions about ${esc(c.name)}</h2></div>
-<div class="faq">${faqHtml(HOME_QAS)}</div>
-<p style="margin-top:1.4em"><a href="/faq/">See all questions and answers →</a></p>
+<section class="wash"><div class="wrap qa">
+<h2>Questions people ask</h2>
+${qaHtml(HOME_QAS)}
+<p style="margin-top:1.4em"><a href="/faq/">More questions</a></p>
 </div></section>
 ${visitBlock()}`,
 });
@@ -238,59 +228,44 @@ ${visitBlock()}`,
 pages.push({
   path: "/mattresses/",
   trail: [["Mattresses", "/mattresses/"]],
-  eyebrow: `Mattress store in ${A.city}, FL`,
   title: `Mattresses & Mattress Sets in ${A.city}, FL | ${c.name}`,
   description: `Shop in-stock twin, queen and king mattresses and mattress sets at ${c.name}, ${ADDR}.${cheapest ? ` Queen sets advertised from $${cheapest.price}.` : ""} Same-day pickup and delivery.`,
   h1: `Mattresses and mattress sets in ${esc(A.city)}`,
-  lede: `In-stock mattresses you can try in the showroom and take home the same day.`,
-  body: `
+  lead: `${esc(c.name)} sells mattresses and mattress sets at ${esc(ADDR)}. Twin and queen sets${cheapest ? ` (queen from $${cheapest.price}, advertised ${esc(c.dealsAsOf)})` : ""} and king mattresses${c.brands.length ? ` from ${esc(list(c.brands))}` : ""} have been on the floor. Anything in stock can go home the same day.`,
+  body: `${priceBoard()}
 <section><div class="wrap prose">
-<div class="answer"><p><strong>${esc(c.name)}</strong> sells mattresses and mattress sets at ${esc(ADDR)}. The store has advertised twin and queen mattress sets${cheapest ? ` (queen sets from $${cheapest.price} as of ${esc(c.dealsAsOf)})` : ""} and king mattresses${c.brands.length ? ` from ${esc(list(c.brands))}` : ""}. In-stock mattresses can go home the same day, and delivery and pay-later options are available.</p></div>
-
-<h2>What you'll find in the showroom</h2>
+<h2>What we stock</h2>
 <ul>
-<li><strong>Mattress sets</strong> in twin and queen, priced for guest rooms, kids' rooms, rentals and first apartments.</li>
-<li><strong>King mattresses</strong>${c.brands.length ? ` from ${esc(list(c.brands))}` : ""}, for people who want more room and a step up in comfort.</li>
-<li><strong>Other sizes</strong>, such as full, twin XL and California king, depending on what is in stock. Call <a href="${TEL}">${c.phoneDisplay}</a> to check.</li>
+<li><strong>Twin and queen mattress sets.</strong> The lower-priced end: kids' rooms, guest rooms, rentals, first apartments.</li>
+<li><strong>King mattresses</strong>${c.brands.length ? ` from ${esc(list(c.brands))}` : ""}.</li>
+<li><strong>Full, twin XL and California king</strong> when we have them. Call <a href="${TEL}">${c.phoneDisplay}</a> to check.</li>
 </ul>
-<p>Not sure which size fits your room? The <a href="/guides/mattress-size-guide/">mattress size guide</a> has the dimensions of every standard size. Deciding between a set and a mattress on its own? Read <a href="/guides/mattress-set-vs-mattress-only/">mattress set vs. mattress only</a>.</p>
-
-<h2>Why buy a mattress here</h2>
+<h2>Buying here</h2>
 <ul>
-<li><strong>It's in stock.</strong> What you try on the floor is what you take home, with no waiting weeks for a shipment.</li>
-<li><strong>Same-day pickup.</strong> Use in-store or curbside pickup on the day you buy.</li>
-<li><strong>Delivery if you need it.</strong> ${esc(deliverySentence)}</li>
-<li><strong>Pay later.</strong> ${esc(financingSentence)}</li>
-<li><strong>Try before you buy.</strong> A mattress is easier to judge lying down than from a product page.</li>
+<li>The mattress you lie on in the store is the one you take home. No waiting on a shipment.</li>
+<li>Pick up in the store or at the curb the day you buy.</li>
+<li>${esc(deliverySentence)}</li>
+<li>${esc(financingSentence)}</li>
 </ul>
-${ctaRow()}
+<h2>Not sure what you need?</h2>
+<p>The <a href="/guides/mattress-size-guide/">size guide</a> has the measurements for every standard size. If you're deciding whether you need the base as well, read <a href="/guides/mattress-set-vs-mattress-only/">set or mattress only</a>.</p>
 </div></section>
-${dealsBlock()}
 ${visitBlock()}`,
 });
 
 pages.push({
   path: "/furniture/",
   trail: [["Furniture", "/furniture/"]],
-  eyebrow: `Furniture store in ${A.city}, FL`,
   title: `Living & Dining Room Furniture in ${A.city}, FL | ${c.name}`,
   description: `${c.name} sells living room and dining room furniture alongside mattresses at ${ADDR}. Delivery, curbside and in-store pickup. Call ${c.phoneDisplay} for availability.`,
   h1: `Living room and dining room furniture`,
-  lede: `Furniture for the rooms you use every day, sold from the same showroom as our mattresses.`,
-  body: `
-<section><div class="wrap prose">
-<div class="answer"><p><strong>${esc(c.name)}</strong> sells living room and dining room furniture as well as mattresses at ${esc(ADDR)}. What's on the floor changes often, so call ${c.phoneDisplay} or message the store on Facebook to ask what is available today.</p></div>
-<h2>What we carry</h2>
-<div class="grid g2" style="margin:1.2em 0">
-<div class="card"><h3>Living room</h3><p>Seating and living room pieces for apartments, family rooms and first homes.</p></div>
-<div class="card"><h3>Dining room</h3><p>Dining tables and chairs for kitchens and dining rooms.</p></div>
-</div>
-<p>Buying a bed at the same time? See <a href="/mattresses/">mattresses and mattress sets</a>.</p>
-<h2>How to check availability</h2>
-<p>Furniture stock turns over quickly. The fastest way to find out what's in the showroom is to call <a href="${TEL}">${c.phoneDisplay}</a>, send a message on <a href="${c.facebook}" rel="noopener">Facebook</a>, or stop by. Tell us the room, the size of the space and your budget, and we'll tell you what we have.</p>
+  lead: `${esc(c.name)} sells living room and dining room furniture as well as mattresses, from the same showroom at ${esc(ADDR)}.`,
+  body: `<section><div class="wrap prose">
+<h2>What's in stock</h2>
+<p>Furniture moves fast and we don't list every piece online. Call <a href="${TEL}">${c.phoneDisplay}</a> or message us on <a href="${c.facebook}" rel="noopener">Facebook</a>, tell us the room and your budget, and we'll tell you what's on the floor. We post new arrivals on Facebook too.</p>
 <h2>Getting it home</h2>
-<p>${esc(c.name)} offers delivery, curbside pickup and in-store pickup. ${esc(deliverySentence)} More on the <a href="/delivery-pickup/">delivery and pickup</a> page.</p>
-${ctaRow()}
+<p>Pick up in the store or at the curb, or have it delivered. ${esc(deliverySentence)} Details are on the <a href="/delivery-pickup/">delivery and pickup</a> page.</p>
+<p>Need a bed as well? See <a href="/mattresses/">mattresses and mattress sets</a>.</p>
 </div></section>
 ${visitBlock()}`,
 });
@@ -301,41 +276,38 @@ pages.push({
   title: `Mattress Delivery & Same-Day Pickup in ${A.city}, FL | ${c.name}`,
   description: `${c.name} offers delivery, curbside pickup and in-store pickup from ${ADDR}. In-stock mattresses can go home the same day. Pay-later options available.`,
   h1: `Delivery, pickup and paying later`,
-  lede: `Three ways to get your mattress or furniture home, including the same day you buy it.`,
-  body: `
-<section><div class="wrap prose">
-<div class="answer"><p><strong>${esc(c.name)}</strong> offers delivery, curbside pickup and in-store pickup from its store at ${esc(ADDR)}. In-stock mattresses can be taken home the same day. ${esc(deliverySentence)}</p></div>
-<div class="grid g3" style="margin:1.4em 0">
-<div class="card"><h3>In-store pickup</h3><p>Buy in the showroom and take it with you.</p></div>
-<div class="card"><h3>Curbside pickup</h3><p>Pull up outside and we'll bring your order to your vehicle.</p></div>
-<div class="card"><h3>Delivery</h3><p>Have it brought to your home. Call for areas, timing and cost.</p></div>
-</div>
-<h2>Will a mattress fit in my car?</h2>
-<p>A twin (38 × 75 in) fits in most SUVs and minivans with the seats folded. A queen (60 × 80 in) or king (76 × 80 in) usually needs a pickup truck, a van or delivery. If you plan to carry a mattress on a roof, bring proper straps, and never fold an innerspring mattress, because bending can damage the coils. If you're unsure, ask about delivery when you call.</p>
-<h2>Pay-later options</h2>
-<p>${esc(financingSentence)} Approval and terms depend on the provider and your application, so bring a valid ID and ask the team to walk you through the options before you choose.</p>
+  lead: `${esc(c.name)} offers delivery, curbside pickup and in-store pickup from ${esc(ADDR)}. Anything in stock can go home the day you buy it.`,
+  body: `<section><div class="wrap prose">
+<h2>Three ways to get it home</h2>
+<dl class="terms">
+<dt>In-store pickup</dt><dd>Buy it and take it with you.</dd>
+<dt>Curbside pickup</dt><dd>Pull up out front and we bring it to your vehicle.</dd>
+<dt>Delivery</dt><dd>${esc(deliverySentence)}</dd>
+</dl>
+<h2>Will it fit in my car?</h2>
+<p>A twin (38 × 75 in) fits in most SUVs and minivans with the seats down. A queen (60 × 80 in) or king (76 × 80 in) usually needs a pickup, a van or delivery. Don't fold an innerspring mattress to make it fit, because bending can damage the coils. If you're tying one to the roof, bring real straps.</p>
+<h2 id="pay-later">Paying later</h2>
+<p>${esc(financingSentence)} Approval and terms depend on the provider and your application, so bring a valid ID and ask us to go through the options with you.</p>
 <h2>Before you come in</h2>
 <ul>
-<li>Measure the room and the bed frame you already have. The <a href="/guides/mattress-size-guide/">size guide</a> lists standard dimensions.</li>
-<li>Measure doorways, stairs and hallways if you're buying a king or large furniture.</li>
-<li>Call <a href="${TEL}">${c.phoneDisplay}</a> to confirm the item you want is in stock.</li>
+<li>Measure the room and the bed frame you already have. The <a href="/guides/mattress-size-guide/">size guide</a> has standard measurements.</li>
+<li>For a king or large furniture, measure the doorways, stairs and hallway too.</li>
+<li>Call <a href="${TEL}">${c.phoneDisplay}</a> to check that what you want is in stock.</li>
 </ul>
-${ctaRow()}
 </div></section>
 ${visitBlock()}`,
 });
 
 pages.push({
   path: "/faq/",
-  trail: [["FAQ", "/faq/"]],
+  trail: [["Questions", "/faq/"]],
   title: `FAQ: Location, Prices, Delivery & Financing | ${c.name}`,
   description: `Answers about ${c.name} in ${A.city}, FL: location, what the store sells, mattress prices and sizes, same-day pickup, delivery and pay-later options.`,
-  h1: `Questions and answers`,
-  lede: `Straight answers about the store, our mattresses, and how to get your purchase home.`,
+  h1: `Questions about ${esc(c.name)}`,
   schema: [faqSchema(ALL_QAS)],
-  body: `<section><div class="wrap faq">
-${Object.entries(FAQ).map(([h, qas]) => `<h2>${esc(h)}</h2>\n${faqHtml(qas)}`).join("\n")}
-<p style="margin-top:2em">Still have a question? Call <a href="${TEL}">${c.phoneDisplay}</a> or email <a href="mailto:${c.email}">${c.email}</a>.</p>
+  body: `<section><div class="wrap qa">
+${Object.entries(FAQ).map(([h, qas]) => `<h2>${esc(h)}</h2>\n${qaHtml(qas)}`).join("\n")}
+<p style="margin-top:2em">Something else? Call <a href="${TEL}">${c.phoneDisplay}</a> or email <a href="mailto:${c.email}">${c.email}</a>.</p>
 </div></section>`,
 });
 
@@ -344,128 +316,117 @@ pages.push({
   trail: [["Visit", "/visit/"]],
   title: `Visit ${c.name} | ${ADDR}`,
   description: `Directions, phone and contact details for ${c.name}, the mattress and furniture store at ${ADDR}. Near ${c.nearbyCities.slice(0, 4).join(", ")}.`,
-  h1: `Visit ${esc(c.name)} in ${esc(A.city)}`,
-  lede: `${esc(ADDR)}. Walk in, call, or message us to check what's in stock.`,
+  h1: `Visit ${esc(c.name)}`,
+  lead: `${esc(c.name)} is at ${esc(ADDR)}, on West McNab Road in Broward County.`,
   body: `${visitBlock()}
-<section class="tint"><div class="wrap prose">
-<h2>Where we are</h2>
-<p>${esc(c.name)} is on West McNab Road in ${esc(A.city)}, in Broward County, South Florida. Look for the large "BEDS, BEDS, BEDS!" sign above the storefront.</p>
-<h2>Close to these cities</h2>
-<p>The store is a short drive from:</p>
-<ul class="chips">${c.nearbyCities.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
-<p style="margin-top:1.2em">${esc(deliverySentence)}</p>
-<h2>Ways to reach us</h2>
-<ul>
-<li><strong>Phone:</strong> <a href="${TEL}">${c.phoneDisplay}</a></li>
-<li><strong>Email:</strong> <a href="mailto:${c.email}">${c.email}</a></li>
-<li><strong>Facebook:</strong> <a href="${c.facebook}" rel="noopener">facebook.com/Bedsbedsbedsnl</a> (send a message for availability)</li>
-</ul>
+<section class="wash"><div class="wrap prose">
+<h2>Coming from nearby</h2>
+<p>The store is a short drive from ${esc(list(c.nearbyCities))}.</p>
+<p>${esc(deliverySentence)}</p>
 </div></section>`,
 });
 
 // ----- guides -----
-const guideFooter = `
-<h2>See these sizes in person</h2>
-<p>${esc(c.name)} is a mattress and furniture store at ${esc(ADDR)}. Call <a href="${TEL}">${c.phoneDisplay}</a> to check which sizes are in stock, or <a href="/visit/">visit the showroom</a>.</p>
-${ctaRow()}`;
+const guideFooter = (h) => `
+<h2>${h}</h2>
+<p>${esc(c.name)} is a mattress and furniture store at ${esc(ADDR)}. Call <a href="${TEL}">${c.phoneDisplay}</a> to ask what's in stock, or <a href="/visit/">come by</a>.</p>`;
 
 pages.push({
   path: "/guides/",
   trail: [["Guides", "/guides/"]],
   title: `Mattress Buying Guides | ${c.name}, ${A.city} FL`,
   description: `Plain-English mattress guides from ${c.name} in ${A.city}, FL: mattress sizes and dimensions, and mattress sets versus mattresses sold on their own.`,
-  h1: `Mattress buying guides`,
-  lede: `Short, practical answers to the questions people ask before they buy a bed.`,
-  body: `<section><div class="wrap"><div class="grid g2">
-<a class="card" href="/guides/mattress-size-guide/"><h3>Mattress size guide</h3><p>Dimensions for twin, twin XL, full, queen, king and California king, and how to pick the right one for your room.</p><p class="more">Read the guide →</p></a>
-<a class="card" href="/guides/mattress-set-vs-mattress-only/"><h3>Mattress set vs. mattress only</h3><p>What a mattress set includes, when you need a foundation, and when the mattress alone is enough.</p><p class="more">Read the guide →</p></a>
-</div></div></section>`,
+  h1: `Mattress guides`,
+  body: `<section><div class="wrap prose">
+<h3><a href="/guides/mattress-size-guide/">Mattress size guide</a></h3>
+<p>Measurements for twin, twin XL, full, queen, king and California king, and how to pick one for your room.</p>
+<h3><a href="/guides/mattress-set-vs-mattress-only/">Mattress set or mattress only?</a></h3>
+<p>What a set includes, and how to tell whether you need the base.</p>
+</div></section>`,
 });
 
 const SIZES = [
   ["Twin", "38 × 75 in", "97 × 191 cm", "Children, bunk beds, daybeds, small guest rooms"],
   ["Twin XL", "38 × 80 in", "97 × 203 cm", "Taller teens and adults, college dorms"],
   ["Full (double)", "54 × 75 in", "137 × 191 cm", "One adult who wants more width, smaller bedrooms"],
-  ["Queen", "60 × 80 in", "152 × 203 cm", "Couples, most primary bedrooms, guest rooms"],
-  ["King", "76 × 80 in", "193 × 203 cm", "Couples who want the most width, families who share the bed"],
+  ["Queen", "60 × 80 in", "152 × 203 cm", "Couples, most main bedrooms, guest rooms"],
+  ["King", "76 × 80 in", "193 × 203 cm", "Couples who want the most width"],
   ["California king", "72 × 84 in", "183 × 213 cm", "Taller sleepers, longer and narrower rooms"],
 ];
 const sizeQas = [
   ["What are the dimensions of a queen mattress?", "<p>A standard queen mattress is 60 inches wide by 80 inches long (152 × 203 cm).</p>"],
   ["Is a king or a California king bigger?", "<p>A king is wider (76 × 80 in) and a California king is longer (72 × 84 in). A standard king has slightly more total surface area.</p>"],
   ["What is the difference between a twin and a twin XL?", "<p>Both are 38 inches wide. A twin is 75 inches long and a twin XL is 80 inches long, the same length as a queen or king.</p>"],
-  ["What size room do I need for a queen bed?", "<p>A queen bed fits comfortably in a room of about 10 × 10 feet or larger, which leaves roughly two feet of walking space on three sides.</p>"],
+  ["What size room do I need for a queen bed?", "<p>About 10 × 10 feet or larger, which leaves roughly two feet of walking space on three sides.</p>"],
 ];
 pages.push({
   path: "/guides/mattress-size-guide/",
   trail: [["Guides", "/guides/"], ["Mattress size guide", "/guides/mattress-size-guide/"]],
-  eyebrow: "Guide",
   title: `Mattress Size Guide: Twin, Full, Queen & King Dimensions | ${c.name}`,
   description: `Standard US mattress sizes and dimensions in inches and centimeters: twin, twin XL, full, queen, king and California king, with advice on choosing by room size.`,
-  h1: `Mattress size guide: dimensions for every standard size`,
-  lede: `Standard US mattress dimensions, who each size suits, and how to choose for your room.`,
+  h1: `Mattress size guide`,
+  lead: `Standard US mattress sizes are twin (38 × 75 in), twin XL (38 × 80 in), full (54 × 75 in), queen (60 × 80 in), king (76 × 80 in) and California king (72 × 84 in). Queen is the most common choice for couples.`,
   get schema() { return [articleSchema(this), faqSchema(sizeQas)]; },
   body: `<section><div class="wrap prose">
-<div class="answer"><p>Standard US mattress sizes are: <strong>twin</strong> 38 × 75 in, <strong>twin XL</strong> 38 × 80 in, <strong>full</strong> 54 × 75 in, <strong>queen</strong> 60 × 80 in, <strong>king</strong> 76 × 80 in and <strong>California king</strong> 72 × 84 in. Queen is the most popular size for couples and primary bedrooms.</p></div>
-<h2>Mattress dimensions chart</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Size</th><th>Inches (W × L)</th><th>Centimeters</th><th>Best for</th></tr></thead>
-<tbody>${SIZES.map((r) => `<tr>${r.map((x, i) => i ? `<td>${x}</td>` : `<th scope="row" style="background:#fff;color:var(--navy)">${x}</th>`).join("")}</tr>`).join("")}</tbody>
+<h2>Mattress dimensions</h2>
+<div class="table-wrap"><table class="data">
+<thead><tr><th>Size</th><th>Inches (W × L)</th><th>Centimeters</th><th>Suits</th></tr></thead>
+<tbody>${SIZES.map((r) => `<tr>${r.map((x, i) => i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`).join("")}</tr>`).join("")}</tbody>
 </table></div>
-<p class="small muted">Dimensions are US industry standards. Individual mattresses can vary by about an inch.</p>
-
-<h2>How to choose a mattress size</h2>
+<p class="small">US standard sizes. Individual mattresses can vary by about an inch.</p>
+<h2>How to choose</h2>
 <ol>
-<li><strong>Count the sleepers.</strong> One person is comfortable on a twin, twin XL or full. Two adults usually want a queen or king.</li>
-<li><strong>Check your height.</strong> If you're over about 6 feet tall, pick a size that is 80 inches or longer: twin XL, queen, king or California king.</li>
-<li><strong>Measure the room.</strong> Leave about two feet of clear floor on each side you need to walk along. A queen suits rooms of roughly 10 × 10 feet and up; a king is more comfortable at about 12 × 12 feet and up.</li>
-<li><strong>Measure the way in.</strong> Check doorways, stairs and tight corners, especially for a king.</li>
-<li><strong>Match your frame.</strong> If you're keeping your bed frame, buy the size it was built for.</li>
+<li><strong>Who's sleeping in it?</strong> One person is fine on a twin, twin XL or full. Two adults usually want a queen or king.</li>
+<li><strong>How tall are you?</strong> Over about 6 feet, pick a size that's 80 inches or longer: twin XL, queen, king or California king.</li>
+<li><strong>How big is the room?</strong> Leave about two feet of floor on each side you walk along. A queen works in rooms from roughly 10 × 10 feet; a king is more comfortable from about 12 × 12.</li>
+<li><strong>Can you get it in?</strong> Measure doorways, stairs and tight corners, especially for a king.</li>
+<li><strong>Keeping your frame?</strong> Buy the size it was built for.</li>
 </ol>
-
-<h2>Common questions about mattress sizes</h2>
-<div class="faq">${faqHtml(sizeQas)}</div>
-${guideFooter}
+</div></section>
+<section class="wash"><div class="wrap qa">
+<h2>Size questions</h2>
+${qaHtml(sizeQas)}
+${guideFooter("See the sizes side by side")}
 </div></section>`,
 });
 
 const setQas = [
-  ["What is a mattress set?", "<p>A mattress set is a mattress sold together with a matching base, usually a foundation or box spring. Always ask the store exactly what its set includes.</p>"],
-  ["Do I need a box spring with a new mattress?", "<p>Not always. If you have a platform bed, a slatted frame with closely spaced slats, or an adjustable base, the mattress can usually sit directly on it. A basic metal frame with no slats needs a foundation or box spring.</p>"],
-  ["Can I put a new mattress on an old box spring?", "<p>You can if the old base is flat, firm and undamaged. A sagging or broken base will make a new mattress feel worse and wear out faster, and some mattress warranties require proper support.</p>"],
+  ["What is a mattress set?", "<p>A mattress sold together with a matching base, usually a foundation or box spring. Ask the store exactly what its set includes.</p>"],
+  ["Do I need a box spring with a new mattress?", "<p>Not always. On a platform bed, a slatted frame with closely spaced slats, or an adjustable base, the mattress can usually sit directly on it. A basic metal frame with no slats needs a foundation or box spring.</p>"],
+  ["Can I put a new mattress on an old box spring?", "<p>Yes, if the old base is flat, firm and undamaged. A sagging or broken base makes a new mattress feel worse and wear out faster, and some mattress warranties require proper support.</p>"],
 ];
 pages.push({
   path: "/guides/mattress-set-vs-mattress-only/",
-  trail: [["Guides", "/guides/"], ["Mattress set vs. mattress only", "/guides/mattress-set-vs-mattress-only/"]],
-  eyebrow: "Guide",
+  trail: [["Guides", "/guides/"], ["Set or mattress only?", "/guides/mattress-set-vs-mattress-only/"]],
   title: `Mattress Set vs. Mattress Only: What's Included? | ${c.name}`,
   description: `What a mattress set includes, when you need a foundation or box spring, and when buying the mattress alone makes sense. A short guide from ${c.name}.`,
-  h1: `Mattress set vs. mattress only: which should you buy?`,
-  lede: `What a "set" means on a price tag, and how to tell whether you need one.`,
+  h1: `Mattress set or mattress only?`,
+  lead: `A mattress set is a mattress sold with a matching base, usually a foundation or box spring. Buy a set if your frame has no slats or solid surface, or if your old base is worn. Buy the mattress alone if you have a platform bed, a sturdy slatted frame or an adjustable base.`,
   get schema() { return [articleSchema(this), faqSchema(setQas)]; },
   body: `<section><div class="wrap prose">
-<div class="answer"><p>A <strong>mattress set</strong> is a mattress sold with a matching base, usually a foundation or box spring. Buy a set if your bed frame has no slats or solid surface, or if your current base is worn. Buy the <strong>mattress only</strong> if you already have a platform bed, a sturdy slatted frame or an adjustable base.</p></div>
-<h2>Set or mattress only: a quick comparison</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Your situation</th><th>What to buy</th></tr></thead>
+<h2>Which one you need</h2>
+<div class="table-wrap"><table class="data">
+<thead><tr><th>What you have</th><th>What to buy</th></tr></thead>
 <tbody>
-<tr><td>Basic metal rail frame with no slats</td><td>Mattress set</td></tr>
+<tr><td>Basic metal rail frame, no slats</td><td>Mattress set</td></tr>
 <tr><td>Old box spring that sags, creaks or is damaged</td><td>Mattress set</td></tr>
-<tr><td>Furnishing a room from scratch on a budget</td><td>Mattress set, plus a simple frame</td></tr>
+<tr><td>Nothing yet, and a tight budget</td><td>Mattress set and a simple frame</td></tr>
 <tr><td>Platform bed or solid-surface frame</td><td>Mattress only</td></tr>
-<tr><td>Slatted frame with slats close together</td><td>Mattress only</td></tr>
-<tr><td>Adjustable base</td><td>Mattress only (check that it is compatible)</td></tr>
+<tr><td>Slatted frame, slats close together</td><td>Mattress only</td></tr>
+<tr><td>Adjustable base</td><td>Mattress only (check it's compatible)</td></tr>
 </tbody></table></div>
-<h2>Questions to ask before you buy a set</h2>
+<h2>What to ask before buying a set</h2>
 <ul>
 <li>What exactly is included: mattress and foundation, or a frame as well?</li>
-<li>What type of mattress is it: innerspring, foam or hybrid?</li>
-<li>How tall will the bed be once the mattress is on the base?</li>
+<li>Is the mattress innerspring, foam or hybrid?</li>
+<li>How tall is the bed once the mattress is on the base?</li>
 <li>Is it in stock, and can I take it today?</li>
 </ul>
+</div></section>
+<section class="wash"><div class="wrap qa">
 <h2>Common questions</h2>
-<div class="faq">${faqHtml(setQas)}</div>
-${guideFooter.replace("See these sizes in person", "Compare sets and mattresses in person")}
+${qaHtml(setQas)}
+${guideFooter("Compare them in the store")}
 </div></section>`,
 });
 
@@ -474,8 +435,8 @@ pages.push({
   noindex: true,
   title: `Page not found | ${c.name}`,
   description: `That page doesn't exist.`,
-  h1: `We couldn't find that page`,
-  lede: `Try the <a href="/" style="color:#fff">home page</a>, or call ${c.phoneDisplay}.`,
+  h1: `That page isn't here`,
+  lead: `Go to the <a href="/">home page</a>, or call ${c.phoneDisplay}.`,
   body: ``,
 });
 
@@ -487,7 +448,7 @@ for (const p of pages) {
   writeFileSync(file, rebase(layout(p)));
 }
 copyFileSync(join(ROOT, "src/styles.css"), join(OUT, "styles.css"));
-writeFileSync(join(OUT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#14233a"/><text x="32" y="43" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffd91a">B</text></svg>`);
+writeFileSync(join(OUT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1a4aa8"/><text x="32" y="43" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffe500">B</text></svg>`);
 
 const indexable = pages.filter((p) => !p.noindex);
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
