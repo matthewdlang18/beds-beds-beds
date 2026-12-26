@@ -12,7 +12,7 @@ const UPDATED = new Date().toLocaleDateString("en-US", { month: "long", year: "n
 const D = c.domain.replace(/\/$/, "");
 // If the site lives in a subfolder (e.g. username.github.io/repo), prefix root-relative links with it.
 const BASE = new URL(D).pathname.replace(/\/$/, "");
-const rebase = (html) => BASE ? html.replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`) : html;
+const rebase = (html) => BASE ? html.replace(/(href|src|poster)="\/(?!\/)/g, `$1="${BASE}/`) : html;
 const A = c.address;
 const ADDR = `${A.street}, ${A.city}, ${A.state} ${A.zip}`;
 const TEL = `tel:${c.phoneE164}`;
@@ -275,29 +275,23 @@ for (const L of LANGS) {
     title: t(`${N} | Mattress & Furniture Store in ${A.city}, FL`, `${N} | Tienda de colchones y muebles en ${A.city}, FL`),
     description: t(`${N} is a mattress and furniture store at ${ADDR}. In-stock mattresses to take home the same day, plus living and dining furniture. Call ${P}.`, `${N} es una tienda de colchones y muebles en ${ADDR}. Colchones en existencia para llevar el mismo día y muebles de sala y comedor. Llame al ${P}.`),
     intro: `<header class="hero" id="hero">
-<canvas id="scene" role="img" aria-label="${t("Three wireframe mattresses, stacked and slowly turning. Drag to rotate them.", "Tres colchones dibujados en líneas, apilados y girando lentamente. Arrástrelos para girarlos.")}"></canvas>
-<div class="console frame">
-<div class="label">${t("Size scan", "Escáner de tamaño")}</div>
-<div class="sizes" role="group" aria-label="${t("Choose a mattress size", "Elija un tamaño de colchón")}">
-<button type="button" id="size-twin" data-size="Twin" aria-pressed="false">Twin</button><button type="button" id="size-queen" data-size="Queen" aria-pressed="true">Queen</button><button type="button" id="size-king" data-size="King" aria-pressed="false">King</button>
-</div>
-<div class="readout" aria-live="polite">
-<div class="dims" id="dims">60 × 80 in</div>
-<div class="cm" id="cm">152 × 203 cm</div>
-<ul id="offers">${queen.map((d) => `<li><a href="${productPath(L, d)}">${esc(dName(L, d))}</a><b>${esc(dPrice(L, d))}</b></li>`).join("")}</ul>
-</div>
-<div class="hint">${t("Drag the beds to rotate", "Arrastre las camas para girarlas")}</div>
-</div>
+<canvas id="scene" role="img" aria-label="${t("Sheep jumping a fence at night. One is asleep on a stack of three mattresses.", "Ovejas saltando una cerca de noche. Una duerme sobre tres colchones apilados.")}"></canvas>
+<div class="tally"><span class="label">${t("Sheep counted", "Ovejas contadas")}</span><b id="count">0</b><span class="label">${t("Asleep", "Dormidas")}</span><b id="asleep">1</b><span class="hint">${t("Tap a sheep to send it to bed", "Toque una oveja para mandarla a dormir")}</span></div>
 <div class="copy"><div class="wrap">
-<h1><span class="name" data-text="Beds&#10;Beds&#10;Beds"><span>Beds</span><span>Beds</span><span>Beds</span></span><span class="desc">${t(`Mattress and furniture store in ${esc(A.city)}`, `Tienda de colchones y muebles en ${esc(A.city)}`)}</span></h1>
-<p class="sub">${t(`${esc(N)} is at ${esc(ADDR)}. What's on the floor is in stock. <em>Buy it today, sleep on it tonight.</em>`, `${esc(N)} está en ${esc(ADDR)}. Lo que ve en la tienda está en existencia. <em>Cómprelo hoy, duerma en él esta noche.</em>${hablamos}`)}</p>
+<h1><span class="name" data-text="${t("Stop&#10;counting&#10;sheep.", "Deje de&#10;contar&#10;ovejas.")}">${t("<span>Stop</span><span>counting</span><span>sheep.</span>", "<span>Deje de</span><span>contar</span><span>ovejas.</span>")}</span><span class="desc">${t(`Start counting ${esc(N)}. Mattress and furniture store in ${esc(A.city)}`, `Empiece a contar ${esc(N)}. Tienda de colchones y muebles en ${esc(A.city)}`)}</span></h1>
+<p class="sub">${t(`${esc(N)} is at ${esc(ADDR)}. What's on the floor is in stock.`, `${esc(N)} está en ${esc(ADDR)}. Lo que ve en la tienda está en existencia.${hablamos}`)} <em id="tonight" data-night="${t(`It's %s in ${esc(A.city)}. Still awake?`, `Son las %s en ${esc(A.city)}. ¿Sigue despierto?`)}">${t("Buy it today, sleep on it tonight.", "Cómprelo hoy, duerma en él esta noche.")}</em></p>
 ${contactLine(L)}
 </div></div>
 </header>
-<div class="ticker" aria-hidden="true"><div>${tickerRun}${tickerRun}</div></div>
-<script type="application/json" id="scene-data">${JSON.stringify(sceneData).replace(/</g, "\\u003c")}</script>`,
-    schema: [faqSchema(homeQas(L), lang)],
-    body: `${deals.length ? `<section id="prices"><div class="grid-bg"></div><div class="wrap">
+<div class="ticker" aria-hidden="true"><div>${tickerRun}${tickerRun}</div></div>`,
+    schema: [faqSchema(homeQas(L), lang), { "@context": "https://schema.org", "@type": "VideoObject", name: `Stop counting sheep | ${N}`, description: `A 30-second spot for ${N}, the mattress and furniture store in ${A.city}, Florida.`, thumbnailUrl: `${D}/media/stop-counting-sheep.jpg`, contentUrl: `${D}/media/stop-counting-sheep.mp4`, uploadDate: "2026-12-26", duration: "PT30S", publisher: { "@id": storeId } }],
+    body: `<section class="spot"><div class="wrap">
+<div class="label">${t("The 30-second version", "La versión de 30 segundos")}</div>
+<h2>${t("Watch: stop counting sheep", "Mire: deje de contar ovejas")}</h2>
+<video controls preload="none" playsinline poster="/media/stop-counting-sheep.jpg" width="1280" height="720" aria-label="${t("Stop counting sheep: a 30-second video for", "Deje de contar ovejas: un video de 30 segundos de")} ${esc(N)}"><source src="/media/stop-counting-sheep.mp4" type="video/mp4"></video>
+${L.es ? '<p class="small" style="margin-top:.8em">El video está en inglés.</p>' : ""}
+</div></section>
+${deals.length ? `<section id="prices"><div class="grid-bg"></div><div class="wrap">
 <div class="label">${t("Advertised", "Anunciado en")} ${esc(asOf(L))}</div>
 <h2>${t("Prices on the floor", "Precios en la tienda")}</h2>
 <div class="units">
@@ -615,6 +609,8 @@ for (const p of pages) {
 }
 copyFileSync(join(ROOT, "src/theme.css"), join(OUT, "styles.css"));
 copyFileSync(join(ROOT, "src/site.js"), join(OUT, "site.js"));
+mkdirSync(join(OUT, "media"), { recursive: true });
+for (const f of ["stop-counting-sheep.mp4", "stop-counting-sheep.jpg"]) copyFileSync(join(ROOT, "src/media", f), join(OUT, "media", f));
 
 // The futuristic design used to live at /future/. It is now the main site, so that address just forwards home.
 mkdirSync(join(OUT, "future"), { recursive: true });

@@ -29,6 +29,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FurnitureStore","@id":"https://matthewdlang18.github.io/beds-beds-beds/#store","name":"Beds Beds Beds","slogan":"Premium comfort without the markup","description":"Beds Beds Beds is a mattress and furniture store in North Lauderdale, Florida, selling in-stock mattresses, mattress sets, and living and dining room furniture, with delivery, curbside pickup and in-store pickup.","url":"https://matthewdlang18.github.io/beds-beds-beds/","telephone":"+19549537349","email":"bedsnorthlauderdale@yahoo.com","priceRange":"$$","address":{"@type":"PostalAddress","streetAddress":"8074 W McNab Rd","addressLocality":"North Lauderdale","addressRegion":"FL","postalCode":"33068","addressCountry":"US"},"hasMap":"https://www.google.com/maps/dir/?api=1&destination=Beds%20Beds%20Beds%2C%208074%20W%20McNab%20Rd%2C%20North%20Lauderdale%2C%20FL%2033068","areaServed":{"@type":"City","name":"North Lauderdale, Florida"},"knowsAbout":["Mattresses","Mattress sets","Mattress sizes","Living room furniture","Dining room furniture"],"sameAs":["https://www.facebook.com/Bedsbedsbedsnl/"],"brand":[{"@type":"Brand","name":"Serta"},{"@type":"Brand","name":"Aireloom"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Mattresses and furniture","itemListElement":[{"@type":"OfferCatalog","name":"Mattresses"},{"@type":"OfferCatalog","name":"Mattress sets"},{"@type":"OfferCatalog","name":"Living room furniture"},{"@type":"OfferCatalog","name":"Dining room furniture"}]}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://matthewdlang18.github.io/beds-beds-beds/#website","url":"https://matthewdlang18.github.io/beds-beds-beds/","name":"Beds Beds Beds","inLanguage":["en-US","es-US"],"publisher":{"@id":"https://matthewdlang18.github.io/beds-beds-beds/#store"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en-US","mainEntity":[{"@type":"Question","name":"What does Beds Beds Beds sell?","acceptedAnswer":{"@type":"Answer","text":"Mattresses and mattress sets, plus living room and dining room furniture. Stock changes week to week, so call (954) 953-7349 or message the store on Facebook to ask what is in."}},{"@type":"Question","name":"How much does a queen mattress set cost at Beds Beds Beds?","acceptedAnswer":{"@type":"Answer","text":"Queen mattress sets have been advertised from $249 (April 2026). Call (954) 953-7349 for today's price. Details."}},{"@type":"Question","name":"Can I take a mattress home the same day?","acceptedAnswer":{"@type":"Answer","text":"Yes. Anything in stock can go home the day you buy it, from the store or at the curb."}},{"@type":"Question","name":"Does Beds Beds Beds deliver?","acceptedAnswer":{"@type":"Answer","text":"Yes. Delivery areas and fees depend on your address and what you're buying, so call (954) 953-7349 for a quote. Curbside and in-store pickup are also available."}},{"@type":"Question","name":"Does Beds Beds Beds offer financing or pay-later options?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pay-later options are available in store. Ask a team member for current terms."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Stop counting sheep | Beds Beds Beds","description":"A 30-second spot for Beds Beds Beds, the mattress and furniture store in North Lauderdale, Florida.","thumbnailUrl":"https://matthewdlang18.github.io/beds-beds-beds/media/stop-counting-sheep.jpg","contentUrl":"https://matthewdlang18.github.io/beds-beds-beds/media/stop-counting-sheep.mp4","uploadDate":"2026-12-26","duration":"PT30S","publisher":{"@id":"https://matthewdlang18.github.io/beds-beds-beds/#store"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,27 +41,21 @@
 </div></header>
 <main id="main">
 <header class="hero" id="hero">
-<canvas id="scene" role="img" aria-label="Three wireframe mattresses, stacked and slowly turning. Drag to rotate them."></canvas>
-<div class="console frame">
-<div class="label">Size scan</div>
-<div class="sizes" role="group" aria-label="Choose a mattress size">
-<button type="button" id="size-twin" data-size="Twin" aria-pressed="false">Twin</button><button type="button" id="size-queen" data-size="Queen" aria-pressed="true">Queen</button><button type="button" id="size-king" data-size="King" aria-pressed="false">King</button>
-</div>
-<div class="readout" aria-live="polite">
-<div class="dims" id="dims">60 × 80 in</div>
-<div class="cm" id="cm">152 × 203 cm</div>
-<ul id="offers"><li><a href="/beds-beds-beds/mattresses/queen-mattress-set/">Queen mattress set</a><b>from $249</b></li></ul>
-</div>
-<div class="hint">Drag the beds to rotate</div>
-</div>
+<canvas id="scene" role="img" aria-label="Sheep jumping a fence at night. One is asleep on a stack of three mattresses."></canvas>
+<div class="tally"><span class="label">Sheep counted</span><b id="count">0</b><span class="label">Asleep</span><b id="asleep">1</b><span class="hint">Tap a sheep to send it to bed</span></div>
 <div class="copy"><div class="wrap">
-<h1><span class="name" data-text="Beds&#10;Beds&#10;Beds"><span>Beds</span><span>Beds</span><span>Beds</span></span><span class="desc">Mattress and furniture store in North Lauderdale</span></h1>
-<p class="sub">Beds Beds Beds is at 8074 W McNab Rd, North Lauderdale, FL 33068. What's on the floor is in stock. <em>Buy it today, sleep on it tonight.</em></p>
+<h1><span class="name" data-text="Stop&#10;counting&#10;sheep."><span>Stop</span><span>counting</span><span>sheep.</span></span><span class="desc">Start counting Beds Beds Beds. Mattress and furniture store in North Lauderdale</span></h1>
+<p class="sub">Beds Beds Beds is at 8074 W McNab Rd, North Lauderdale, FL 33068. What's on the floor is in stock. <em id="tonight" data-night="It's %s in North Lauderdale. Still awake?">Buy it today, sleep on it tonight.</em></p>
 <p class="contact-line"><a class="btn" href="tel:+19549537349">Call (954) 953-7349</a><a href="https://www.google.com/maps/dir/?api=1&destination=Beds%20Beds%20Beds%2C%208074%20W%20McNab%20Rd%2C%20North%20Lauderdale%2C%20FL%2033068" rel="noopener">Get directions</a><a href="https://m.me/Bedsbedsbedsnl" rel="noopener">Message us on Facebook</a></p>
 </div></div>
 </header>
 <div class="ticker" aria-hidden="true"><div><span>In stock</span><span>✦</span><span>Same-day pickup</span><span>✦</span><span>Curbside pickup</span><span>✦</span><span>Delivery</span><span>✦</span><span>Pay-later options</span><span>✦</span><span>Premium comfort without the markup</span><span>✦</span><span>In stock</span><span>✦</span><span>Same-day pickup</span><span>✦</span><span>Curbside pickup</span><span>✦</span><span>Delivery</span><span>✦</span><span>Pay-later options</span><span>✦</span><span>Premium comfort without the markup</span><span>✦</span></div></div>
-<script type="application/json" id="scene-data">{"deals":[{"size":"Queen","name":"Queen mattress set","price":"from $249","href":"/beds-beds-beds/mattresses/queen-mattress-set/"},{"size":"King","name":"Serta Perfect Sleeper, King","price":"$800","href":"/beds-beds-beds/mattresses/serta-perfect-sleeper-king/"},{"size":"King","name":"Aireloom Bel Air, King","price":"$900","href":"/beds-beds-beds/mattresses/aireloom-bel-air-king/"}],"setsLabel":"%s mattress sets","callForPrice":"Call for price"}</script>
+<section class="spot"><div class="wrap">
+<div class="label">The 30-second version</div>
+<h2>Watch: stop counting sheep</h2>
+<video controls preload="none" playsinline poster="/beds-beds-beds/media/stop-counting-sheep.jpg" width="1280" height="720" aria-label="Stop counting sheep: a 30-second video for Beds Beds Beds"><source src="/beds-beds-beds/media/stop-counting-sheep.mp4" type="video/mp4"></video>
+
+</div></section>
 <section id="prices"><div class="grid-bg"></div><div class="wrap">
 <div class="label">Advertised April 2026</div>
 <h2>Prices on the floor</h2>

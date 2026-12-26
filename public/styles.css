@@ -84,7 +84,7 @@ p:last-child { margin-bottom: 0; }
 .hero .copy { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; padding-bottom: clamp(24px, 5vh, 56px); }
 .hero .copy a, .hero .copy h1, .hero .copy p { pointer-events: auto; }
 .hero h1 { max-width: none; letter-spacing: 0; line-height: 1.2; }
-.hero .name { display: block; position: relative; width: max-content; max-width: 100%; font-size: clamp(2.6rem, 9.2vw, 8.4rem); line-height: .86; letter-spacing: -.045em; }
+.hero .name { display: block; position: relative; width: max-content; max-width: 100%; font-size: clamp(2.3rem, 6.4vw, 5.5rem); line-height: .88; letter-spacing: -.045em; }
 .hero .name > span { display: block; }
 .hero .name > span:nth-child(1) { color: var(--blue-hi); }
 .hero .name > span:nth-child(2) { color: var(--blue); }
@@ -229,3 +229,11 @@ dl.info dd { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Sheep tally (home hero) and the video */
+.tally { position: absolute; top: 18px; left: 22px; z-index: 5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-family: var(--mono); pointer-events: none; }
+.tally b { font-family: var(--display); font-weight: 900; font-size: 22px; color: var(--hot); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+.tally .hint { flex-basis: 100%; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+#scene { cursor: pointer; }
+.spot video { display: block; width: 100%; max-width: 1040px; height: auto; aspect-ratio: 16 / 9; background: var(--panel); border: 1px solid var(--line); }
+@media (min-width: 1280px) { .tally { left: max(22px, calc((100vw - var(--wrap)) / 2 + 22px)); } }
