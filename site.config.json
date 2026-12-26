@@ -1,8 +1,6 @@
 {
   "_readme": "Edit these values, then run `node build.mjs`. Anything set to null is shown on the site as 'call to confirm' instead of being guessed.",
-
   "domain": "https://matthewdlang18.github.io/beds-beds-beds",
-
   "name": "Beds Beds Beds",
   "tagline": "Premium comfort without the markup",
   "phoneDisplay": "(954) 953-7349",
@@ -11,7 +9,6 @@
   "facebook": "https://www.facebook.com/Bedsbedsbedsnl/",
   "messenger": "https://m.me/Bedsbedsbedsnl",
   "googleBusinessProfile": null,
-
   "address": {
     "street": "8074 W McNab Rd",
     "city": "North Lauderdale",
@@ -19,30 +16,92 @@
     "zip": "33068",
     "country": "US"
   },
-
   "openedYear": "2026",
-
   "_hours_example": [
-    { "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00" },
-    { "days": ["Sunday"], "opens": "11:00", "closes": "17:00" }
+    {
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
+      "opens": "10:00",
+      "closes": "19:00"
+    },
+    {
+      "days": [
+        "Sunday"
+      ],
+      "opens": "11:00",
+      "closes": "17:00"
+    }
   ],
   "hours": null,
-
   "priceRange": "$$",
-
   "dealsAsOf": "April 2026",
   "showDeals": true,
   "deals": [
-    { "name": "Queen mattress set", "price": "249", "prefix": "from", "note": "Advertised on the storefront banner" },
-    { "name": "Serta Perfect Sleeper, King", "price": "800", "prefix": "", "note": "King-size mattress" },
-    { "name": "Aireloom Bel Air, King", "price": "900", "prefix": "", "note": "King-size mattress" }
+    {
+      "slug": "queen-mattress-set",
+      "name": "Queen mattress set",
+      "nameEs": "Juego de colchón queen",
+      "brand": null,
+      "size": "Queen",
+      "kind": "set",
+      "price": "249",
+      "prefix": "from",
+      "note": "Advertised on the storefront banner",
+      "noteEs": "Anunciado en el letrero de la tienda"
+    },
+    {
+      "slug": "serta-perfect-sleeper-king",
+      "name": "Serta Perfect Sleeper, King",
+      "nameEs": "Serta Perfect Sleeper, king",
+      "brand": "Serta",
+      "model": "Perfect Sleeper",
+      "size": "King",
+      "kind": "mattress",
+      "price": "800",
+      "prefix": "",
+      "note": "King-size mattress",
+      "noteEs": "Colchón tamaño king"
+    },
+    {
+      "slug": "aireloom-bel-air-king",
+      "name": "Aireloom Bel Air, King",
+      "nameEs": "Aireloom Bel Air, king",
+      "brand": "Aireloom",
+      "model": "Bel Air",
+      "size": "King",
+      "kind": "mattress",
+      "price": "900",
+      "prefix": "",
+      "note": "King-size mattress",
+      "noteEs": "Colchón tamaño king"
+    }
   ],
-
-  "brands": ["Serta", "Aireloom"],
-
-  "nearbyCities": ["Tamarac", "Margate", "Coral Springs", "Lauderhill", "Sunrise", "Pompano Beach", "Fort Lauderdale"],
-
+  "brands": [
+    "Serta",
+    "Aireloom"
+  ],
+  "nearbyCities": [
+    "Tamarac",
+    "Margate",
+    "Coral Springs",
+    "Lauderhill",
+    "Sunrise",
+    "Pompano Beach",
+    "Fort Lauderdale"
+  ],
   "deliveryArea": null,
   "deliveryFee": null,
-  "financingProvider": null
+  "financingProvider": null,
+  "dealsAsOfEs": "abril de 2026",
+  "pricesConfirmedOn": null,
+  "_pricesConfirmedOn_help": "Set to a date like \"2027-01-05\" once the owner has confirmed the prices below. Until then the pages say 'advertised <dealsAsOf>, call to confirm' and no price is put in the product structured data.",
+  "spanishSpokenInStore": null,
+  "_spanishSpokenInStore_help": "Set to true to show 'Hablamos español' on the Spanish pages. Leave null if unsure.",
+  "_deals_help": "One page is built per entry. Optional per-mattress fields: type (e.g. Hybrid), firmness (e.g. Medium), typeEs, firmnessEs. Leave them out if unknown."
 }

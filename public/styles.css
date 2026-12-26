@@ -146,3 +146,13 @@ dl.info dd { margin: 0; }
 /* Keep reading columns on the same left edge as the page heading */
 .wrap.prose, .wrap.qa { max-width: var(--wrap); }
 .wrap.prose > *, .wrap.qa > * { max-width: 70ch; }
+
+/* Language link, clickable sale banner, product fact table */
+.topbar .right { display: flex; gap: 18px; }
+.topbar a.lang { color: #fff; font-weight: 600; text-decoration: underline; }
+a.salebanner { display: block; text-decoration: none; }
+a.salebanner:hover { color: var(--ink); box-shadow: 10px 10px 0 var(--sign-dark); }
+table.facts th { width: 11em; background: var(--wash); font-weight: 700; }
+table.facts strong { font-family: var(--display); font-size: 1.7rem; font-weight: 400; }
+.board .item a { color: var(--ink); }
+.board .item a:hover { color: var(--sign); }
