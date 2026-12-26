@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.example.com/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/mattresses/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/furniture/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/delivery-pickup/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/faq/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/visit/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/guides/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/guides/mattress-size-guide/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.example.com/guides/mattress-set-vs-mattress-only/</loc><lastmod>2026-12-26</lastmod></url>
+</urlset>

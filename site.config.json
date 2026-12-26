@@ -1,0 +1,48 @@
+{
+  "_readme": "Edit these values, then run `node build.mjs`. Anything set to null is shown on the site as 'call to confirm' instead of being guessed.",
+
+  "domain": "https://www.example.com",
+
+  "name": "Beds Beds Beds",
+  "tagline": "Premium comfort without the markup",
+  "phoneDisplay": "(954) 953-7349",
+  "phoneE164": "+19549537349",
+  "email": "bedsnorthlauderdale@yahoo.com",
+  "facebook": "https://www.facebook.com/Bedsbedsbedsnl/",
+  "messenger": "https://m.me/Bedsbedsbedsnl",
+  "googleBusinessProfile": null,
+
+  "address": {
+    "street": "8074 W McNab Rd",
+    "city": "North Lauderdale",
+    "state": "FL",
+    "zip": "33068",
+    "country": "US"
+  },
+
+  "openedYear": "2026",
+
+  "_hours_example": [
+    { "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00" },
+    { "days": ["Sunday"], "opens": "11:00", "closes": "17:00" }
+  ],
+  "hours": null,
+
+  "priceRange": "$$",
+
+  "dealsAsOf": "April 2026",
+  "showDeals": true,
+  "deals": [
+    { "name": "Queen mattress set", "price": "249", "prefix": "from", "note": "Advertised on the storefront banner" },
+    { "name": "Serta Perfect Sleeper, King", "price": "800", "prefix": "", "note": "King-size mattress" },
+    { "name": "Aireloom Bel Air, King", "price": "900", "prefix": "", "note": "King-size mattress" }
+  ],
+
+  "brands": ["Serta", "Aireloom"],
+
+  "nearbyCities": ["Tamarac", "Margate", "Coral Springs", "Lauderhill", "Sunrise", "Pompano Beach", "Fort Lauderdale"],
+
+  "deliveryArea": null,
+  "deliveryFee": null,
+  "financingProvider": null
+}
