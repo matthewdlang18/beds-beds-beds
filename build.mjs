@@ -152,17 +152,18 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" co
 <meta name="twitter:card" content="summary">
 <meta name="geo.region" content="US-FL">
 <meta name="geo.placename" content="${esc(A.city)}">
-<meta name="theme-color" content="#1a4aa8">
+<meta name="theme-color" content="#04081a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Archivo:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&amp;family=Martian+Mono:wght@400;600&amp;family=Archivo:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
+<script src="/site.js" defer></script>
 ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
 <body>
 <a class="skip" href="#main">${L.t("Skip to content", "Ir al contenido")}</a>
-<div class="topbar"><div class="wrap"><span>${esc(ADDR)}</span><a href="${TEL}">${c.phoneDisplay}</a></div></div>
+<div class="topbar"><div class="wrap"><span class="tele"><span><span class="dot"></span>${esc(A.city)}, ${A.state}</span><span>${esc(A.street)}</span><span class="opt">${L.t("Store time", "Hora en la tienda")} <b id="clock"></b></span></span><a href="${TEL}">${L.t("Call", "Llamar")} ${c.phoneDisplay}</a></div></div>
 <header class="site-header"><div class="wrap">
 <a class="logo" href="${home}" aria-label="${esc(c.name)}"><span>BEDS</span><span>BEDS</span><span>BEDS</span></a>
 <nav class="nav" aria-label="${L.t("Main", "Principal")}">${navFor(L).map(([h, n]) => `<a href="${h}"${p.path.startsWith(h) ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
@@ -205,6 +206,7 @@ ${deals.map((d) => `<tr><td class="item"><a href="${productPath(L, d)}">${esc(dN
 
 const visitBlock = (L = LANGS[0]) => `
 <section id="visit"><div class="wrap">
+<div class="label">${L.t("Coordinates", "Coordenadas")}</div>
 <h2>${L.t("Find the store", "Cómo encontrarnos")}</h2>
 <div class="visit">
 <div><dl class="info">
@@ -261,34 +263,62 @@ for (const L of LANGS) {
   const hablamos = L.es && c.spanishSpokenInStore ? " Hablamos español." : "";
 
   // Home
+  const perks = [t("In stock", "En existencia"), t("Same-day pickup", "Recogida el mismo día"), t("Curbside pickup", "Recogida en la acera"), t("Delivery", "Entrega a domicilio"), t("Pay-later options", "Opciones para pagar después"), c.tagline];
+  const tickerRun = perks.map((x) => `<span>${esc(x)}</span><span>✦</span>`).join("");
+  const sceneData = {
+    deals: deals.map((d) => ({ size: d.size, name: dName(L, d), price: dPrice(L, d), href: BASE + productPath(L, d) })),
+    setsLabel: t("%s mattress sets", "Juegos de colchón %s"), callForPrice: t("Call for price", "Llame para el precio"),
+  };
+  const queen = deals.filter((d) => d.size === "Queen");
   pages.push({
     lang, path: R.home[lang], alt: R.home[o],
     title: t(`${N} | Mattress & Furniture Store in ${A.city}, FL`, `${N} | Tienda de colchones y muebles en ${A.city}, FL`),
     description: t(`${N} is a mattress and furniture store at ${ADDR}. In-stock mattresses to take home the same day, plus living and dining furniture. Call ${P}.`, `${N} es una tienda de colchones y muebles en ${ADDR}. Colchones en existencia para llevar el mismo día y muebles de sala y comedor. Llame al ${P}.`),
-    intro: `<div class="sign" aria-hidden="true"><div class="wrap">BEDS, BEDS, BEDS!</div></div>
-<header class="intro"><div class="wrap">
-<div>
-<h1>${t(`Mattress and furniture store in ${esc(A.city)}`, `Tienda de colchones y muebles en ${esc(A.city)}`)}</h1>
-<p class="lead">${t(`${esc(N)} is at ${esc(A.street)}. What you see on the floor is in stock. Buy it today and take it home today, or have it delivered.`, `${esc(N)} está en ${esc(A.street)}. Lo que ve en la tienda está en existencia. Cómprelo hoy y lléveselo hoy, o pida que se lo entreguen.${hablamos}`)}</p>
-<ul class="perks"><li>${t("In stock", "En existencia")}</li><li>${t("Same-day pickup", "Recogida el mismo día")}</li><li>${t("Delivery", "Entrega a domicilio")}</li><li>${t("Pay-later options", "Opciones para pagar después")}</li></ul>
-${contactLine(L)}
+    intro: `<header class="hero" id="hero">
+<canvas id="scene" role="img" aria-label="${t("Three wireframe mattresses, stacked and slowly turning. Drag to rotate them.", "Tres colchones dibujados en líneas, apilados y girando lentamente. Arrástrelos para girarlos.")}"></canvas>
+<div class="console frame">
+<div class="label">${t("Size scan", "Escáner de tamaño")}</div>
+<div class="sizes" role="group" aria-label="${t("Choose a mattress size", "Elija un tamaño de colchón")}">
+<button type="button" id="size-twin" data-size="Twin" aria-pressed="false">Twin</button><button type="button" id="size-queen" data-size="Queen" aria-pressed="true">Queen</button><button type="button" id="size-king" data-size="King" aria-pressed="false">King</button>
 </div>
-${cheapest ? `<a class="salebanner" href="${productPath(L, cheapest)}"><div class="what">${esc(dName(L, cheapest))}${t(" sale", " en oferta")}</div><div class="from">${esc(cheapest.prefix ? t(cheapest.prefix, "desde") : t("now", "ahora"))}</div><div class="amt">$${esc(cheapest.price)}</div><p class="fine">${esc(priceStatus(L))}</p></a>` : ""}
-</div></header>`,
+<div class="readout" aria-live="polite">
+<div class="dims" id="dims">60 × 80 in</div>
+<div class="cm" id="cm">152 × 203 cm</div>
+<ul id="offers">${queen.map((d) => `<li><a href="${productPath(L, d)}">${esc(dName(L, d))}</a><b>${esc(dPrice(L, d))}</b></li>`).join("")}</ul>
+</div>
+<div class="hint">${t("Drag the beds to rotate", "Arrastre las camas para girarlas")}</div>
+</div>
+<div class="copy"><div class="wrap">
+<h1><span class="name" data-text="Beds&#10;Beds&#10;Beds"><span>Beds</span><span>Beds</span><span>Beds</span></span><span class="desc">${t(`Mattress and furniture store in ${esc(A.city)}`, `Tienda de colchones y muebles en ${esc(A.city)}`)}</span></h1>
+<p class="sub">${t(`${esc(N)} is at ${esc(ADDR)}. What's on the floor is in stock. <em>Buy it today, sleep on it tonight.</em>`, `${esc(N)} está en ${esc(ADDR)}. Lo que ve en la tienda está en existencia. <em>Cómprelo hoy, duerma en él esta noche.</em>${hablamos}`)}</p>
+${contactLine(L)}
+</div></div>
+</header>
+<div class="ticker" aria-hidden="true"><div>${tickerRun}${tickerRun}</div></div>
+<script type="application/json" id="scene-data">${JSON.stringify(sceneData).replace(/</g, "\\u003c")}</script>`,
     schema: [faqSchema(homeQas(L), lang)],
-    body: `${priceBoard(L)}
+    body: `${deals.length ? `<section id="prices"><div class="grid-bg"></div><div class="wrap">
+<div class="label">${t("Advertised", "Anunciado en")} ${esc(asOf(L))}</div>
+<h2>${t("Prices on the floor", "Precios en la tienda")}</h2>
+<div class="units">
+${deals.map((d) => `<a class="unit frame" href="${productPath(L, d)}"><div class="label">${d.size} · ${d.kind === "set" ? t("Mattress set", "Juego de colchón") : t("Mattress", "Colchón")}</div><div class="price"><small>${d.prefix ? esc(t(d.prefix, "desde")) : "&nbsp;"}</small>$${esc(d.price)}</div><h3>${esc(dName(L, d))}</h3><span class="go">${t("Details", "Detalles")} →</span></a>`).join("\n")}
+</div>
+<p class="caveat">${caveat(L)}</p>
+</div></section>` : ""}
 <section><div class="wrap">
-<h2>${t("What's in the store", "Qué hay en la tienda")}</h2>
-<div class="cols">
-<div><h3><a href="${R.mattresses[lang]}">${t("Mattresses", "Colchones")}</a></h3><p>${t(`Twin and queen sets and king mattresses${c.brands.length ? `, including ${esc(brands)}` : ""}. Lie on them before you decide.`, `Juegos twin y queen y colchones king${c.brands.length ? `, entre ellos ${esc(brands)}` : ""}. Pruébelos antes de decidir.`)}</p></div>
-<div><h3><a href="${R.furniture[lang]}">${t("Furniture", "Muebles")}</a></h3><p>${t("Living room and dining room furniture. Ask what's in this week.", "Muebles de sala y de comedor. Pregunte qué llegó esta semana.")}</p></div>
-<div><h3><a href="${R.delivery[lang]}">${t("Getting it home", "Cómo llevárselo")}</a></h3><p>${t("Take it with you, pick it up at the curb, or have it delivered.", "Lléveselo, recójalo en la acera o pida la entrega a domicilio.")}</p></div>
-<div><h3><a href="${R.delivery[lang]}#pay-later">${t("Paying", "Pago")}</a></h3><p>${t("Pay-later options are available. Ask in the store for the terms.", "Hay opciones para pagar después. Pregunte en la tienda por las condiciones.")}</p></div>
+<div class="label">${t("From showroom to bedroom", "De la tienda a su cuarto")}</div>
+<h2>${t("Home the same day", "En casa el mismo día")}</h2>
+<div class="flight frame">
+<div><div class="label">${t("In the store", "En la tienda")}</div><h3><a href="${R.mattresses[lang]}">${t("Lie on it", "Pruébelo")}</a></h3><p>${t(`Twin and queen sets and king mattresses${c.brands.length ? `, including ${esc(brands)}` : ""}. The one you try is the one you take.`, `Juegos twin y queen y colchones king${c.brands.length ? `, entre ellos ${esc(brands)}` : ""}. El que prueba es el que se lleva.`)}</p></div>
+<div><div class="label">${t("Also on the floor", "También en la tienda")}</div><h3><a href="${R.furniture[lang]}">${t("Furniture", "Muebles")}</a></h3><p>${t("Living room and dining room furniture. Ask what's in this week.", "Muebles de sala y de comedor. Pregunte qué llegó esta semana.")}</p></div>
+<div><div class="label">${t("At the curb or your door", "En la acera o en su puerta")}</div><h3><a href="${R.delivery[lang]}">${t("Getting it home", "Cómo llevárselo")}</a></h3><p>${t("Take it with you, pick it up at the curb, or have it delivered.", "Lléveselo, recójalo en la acera o pida la entrega a domicilio.")}</p></div>
+<div><div class="label">${t("At the register", "En la caja")}</div><h3><a href="${R.delivery[lang]}#pay-later">${t("Pay later", "Pague después")}</a></h3><p>${esc(financingSentence(L))}</p></div>
 </div></div></section>
 <section class="wash"><div class="wrap qa">
+<div class="label">${t("Quick answers", "Respuestas rápidas")}</div>
 <h2>${t("Questions people ask", "Preguntas frecuentes")}</h2>
 ${qaHtml(homeQas(L))}
-<p style="margin-top:1.4em"><a href="${R.faq[lang]}">${t("More questions", "Más preguntas")}</a></p>
+<p style="margin-top:1.6em"><a href="${R.faq[lang]}">${t("More questions", "Más preguntas")}</a></p>
 </div></section>
 ${visitBlock(L)}`,
   });
@@ -583,25 +613,13 @@ for (const p of pages) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, rebase(layout(p)));
 }
-copyFileSync(join(ROOT, "src/styles.css"), join(OUT, "styles.css"));
+copyFileSync(join(ROOT, "src/theme.css"), join(OUT, "styles.css"));
+copyFileSync(join(ROOT, "src/site.js"), join(OUT, "site.js"));
 
-// Experimental "future mode" page: one self-contained file, not indexed, with its own EN/ES toggle.
-{
-  const en = LANGS[0], es = LANGS[1];
-  const tokens = {
-    NAME: c.name, ADDR, STREET: A.street, CITY: A.city, STATE: A.state, ZIP: A.zip, PHONE: c.phoneDisplay, TEL, EMAIL: c.email,
-    DIRECTIONS, MESSENGER: c.messenger, BASE, HOME_URL: D + "/", YEAR: new Date().getFullYear(),
-    TAGLINE: c.tagline, AS_OF: asOf(en), AS_OF_ES: asOf(es),
-    HOURS: hoursText || "Call for today's hours", HOURS_ES: hoursTextL(es) || "Llame para conocer el horario de hoy",
-    DELIVERY: deliverySentence(en), DELIVERY_ES: deliverySentence(es), FINANCING: financingSentence(en), FINANCING_ES: financingSentence(es),
-    STORE_SCHEMA: JSON.stringify(storeSchema).replace(/</g, "\\u003c"),
-    DEALS_JSON: JSON.stringify(deals.map((d) => ({ slug: d.slug, name: d.name, nameEs: d.nameEs || d.name, size: d.size, kind: d.kind, price: d.price, prefix: d.prefix }))).replace(/</g, "\\u003c"),
-  };
-  const html = readFileSync(join(ROOT, "src/future.html"), "utf8").replace(/\{\{(\w+)\}\}/g, (m, k) => (k in tokens ? String(tokens[k]) : m));
-  mkdirSync(join(OUT, "future"), { recursive: true });
-  writeFileSync(join(OUT, "future/index.html"), html);
-}
-writeFileSync(join(OUT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1a4aa8"/><text x="32" y="43" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffe500">B</text></svg>`);
+// The futuristic design used to live at /future/. It is now the main site, so that address just forwards home.
+mkdirSync(join(OUT, "future"), { recursive: true });
+writeFileSync(join(OUT, "future/index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${D}/"><meta http-equiv="refresh" content="0; url=${BASE}/"><title>${c.name}</title></head><body><a href="${BASE}/">${c.name}</a></body></html>\n`);
+writeFileSync(join(OUT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#04081a"/><text x="32" y="43" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffe500">B</text></svg>`);
 
 const indexable = pages.filter((p) => !p.noindex);
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
