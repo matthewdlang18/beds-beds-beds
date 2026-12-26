@@ -10,6 +10,9 @@ const c = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
 const TODAY = new Date().toISOString().slice(0, 10);
 const UPDATED = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
 const D = c.domain.replace(/\/$/, "");
+// If the site lives in a subfolder (e.g. username.github.io/repo), prefix root-relative links with it.
+const BASE = new URL(D).pathname.replace(/\/$/, "");
+const rebase = (html) => BASE ? html.replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`) : html;
 const A = c.address;
 const ADDR = `${A.street}, ${A.city}, ${A.state} ${A.zip}`;
 const TEL = `tel:${c.phoneE164}`;
@@ -481,7 +484,7 @@ rmSync(OUT, { recursive: true, force: true });
 for (const p of pages) {
   const file = p.path.endsWith(".html") ? join(OUT, p.path) : join(OUT, p.path, "index.html");
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, layout(p));
+  writeFileSync(file, rebase(layout(p)));
 }
 copyFileSync(join(ROOT, "src/styles.css"), join(OUT, "styles.css"));
 writeFileSync(join(OUT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#14233a"/><text x="32" y="43" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffd91a">B</text></svg>`);

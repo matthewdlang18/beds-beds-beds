@@ -49,4 +49,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://www.example.com/sitemap.xml
+Sitemap: https://matthewdlang18.github.io/beds-beds-beds/sitemap.xml

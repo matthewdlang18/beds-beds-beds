@@ -1,7 +1,7 @@
 {
   "_readme": "Edit these values, then run `node build.mjs`. Anything set to null is shown on the site as 'call to confirm' instead of being guessed.",
 
-  "domain": "https://www.example.com",
+  "domain": "https://matthewdlang18.github.io/beds-beds-beds",
 
   "name": "Beds Beds Beds",
   "tagline": "Premium comfort without the markup",
