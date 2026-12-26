@@ -132,7 +132,7 @@ dl.info dd { margin: 0; }
 
 /* Phone bar on small screens */
 .callbar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; border-top: 3px solid var(--ink); }
-.callbar a { flex: 1; text-align: center; font-weight: 800; padding: 14px 8px; text-decoration: none; }
+.callbar a { flex: 1 1 auto; text-align: center; font-weight: 800; font-size: .95rem; white-space: nowrap; padding: 14px 8px; text-decoration: none; }
 .callbar a:first-child { background: var(--banner); color: var(--ink); }
 .callbar a:last-child { background: var(--sign); color: #fff; }
 
@@ -156,3 +156,9 @@ table.facts th { width: 11em; background: var(--wash); font-weight: 700; }
 table.facts strong { font-family: var(--display); font-size: 1.7rem; font-weight: 400; }
 .board .item a { color: var(--ink); }
 .board .item a:hover { color: var(--sign); }
+
+/* EN | ES toggle */
+.langswitch { display: inline-flex; border: 2px solid var(--ink); font-weight: 800; font-size: .82rem; letter-spacing: .06em; }
+.langswitch a, .langswitch span { padding: 5px 11px; text-decoration: none; color: var(--ink); }
+.langswitch span[aria-current] { background: var(--ink); color: #fff; }
+.langswitch a:hover { background: var(--banner); color: var(--ink); }

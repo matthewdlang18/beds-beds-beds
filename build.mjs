@@ -162,10 +162,11 @@ ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s).rep
 </head>
 <body>
 <a class="skip" href="#main">${L.t("Skip to content", "Ir al contenido")}</a>
-<div class="topbar"><div class="wrap"><span>${esc(ADDR)}</span><span class="right"><a class="lang" href="${p.alt || R.home[other]}" lang="${other}" hreflang="${other}">${L.es ? "English" : "Español"}</a><a href="${TEL}">${c.phoneDisplay}</a></span></div></div>
+<div class="topbar"><div class="wrap"><span>${esc(ADDR)}</span><a href="${TEL}">${c.phoneDisplay}</a></div></div>
 <header class="site-header"><div class="wrap">
 <a class="logo" href="${home}" aria-label="${esc(c.name)}"><span>BEDS</span><span>BEDS</span><span>BEDS</span></a>
 <nav class="nav" aria-label="${L.t("Main", "Principal")}">${navFor(L).map(([h, n]) => `<a href="${h}"${p.path.startsWith(h) ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
+<div class="langswitch" role="group" aria-label="${L.t("Language", "Idioma")}">${["en", "es"].map((k) => k === L.code ? `<span aria-current="true" title="${k === "en" ? "English" : "Español"}">${k.toUpperCase()}</span>` : `<a href="${p.alt || R.home[k]}" lang="${k}" hreflang="${k}" title="${k === "en" ? "English" : "Español"}">${k.toUpperCase()}</a>`).join("")}</div>
 </div></header>
 <main id="main">
 ${intro}
@@ -583,6 +584,23 @@ for (const p of pages) {
   writeFileSync(file, rebase(layout(p)));
 }
 copyFileSync(join(ROOT, "src/styles.css"), join(OUT, "styles.css"));
+
+// Experimental "future mode" page: one self-contained file, not indexed, with its own EN/ES toggle.
+{
+  const en = LANGS[0], es = LANGS[1];
+  const tokens = {
+    NAME: c.name, ADDR, STREET: A.street, CITY: A.city, STATE: A.state, ZIP: A.zip, PHONE: c.phoneDisplay, TEL, EMAIL: c.email,
+    DIRECTIONS, MESSENGER: c.messenger, BASE, HOME_URL: D + "/", YEAR: new Date().getFullYear(),
+    TAGLINE: c.tagline, AS_OF: asOf(en), AS_OF_ES: asOf(es),
+    HOURS: hoursText || "Call for today's hours", HOURS_ES: hoursTextL(es) || "Llame para conocer el horario de hoy",
+    DELIVERY: deliverySentence(en), DELIVERY_ES: deliverySentence(es), FINANCING: financingSentence(en), FINANCING_ES: financingSentence(es),
+    STORE_SCHEMA: JSON.stringify(storeSchema).replace(/</g, "\\u003c"),
+    DEALS_JSON: JSON.stringify(deals.map((d) => ({ slug: d.slug, name: d.name, nameEs: d.nameEs || d.name, size: d.size, kind: d.kind, price: d.price, prefix: d.prefix }))).replace(/</g, "\\u003c"),
+  };
+  const html = readFileSync(join(ROOT, "src/future.html"), "utf8").replace(/\{\{(\w+)\}\}/g, (m, k) => (k in tokens ? String(tokens[k]) : m));
+  mkdirSync(join(OUT, "future"), { recursive: true });
+  writeFileSync(join(OUT, "future/index.html"), html);
+}
 writeFileSync(join(OUT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1a4aa8"/><text x="32" y="43" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffe500">B</text></svg>`);
 
 const indexable = pages.filter((p) => !p.noindex);
